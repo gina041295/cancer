@@ -1,415 +1,1957 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>臨床症狀智慧決策支援系統 (C4.5 Decision Support System)</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome 圖示庫 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Noto Sans TC', sans-serif; }
-        .transition-all-custom { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eaf1e8">
+<title>CareOn｜癌症全程照護</title>
+<style>
+:root{
+ --bg:#f6f7f2;
+ --surface:#ffffff;
+ --green:#78977d;
+ --green-dark:#496b52;
+ --green-soft:#eaf1e8;
+ --sage:#dce8d9;
+ --ink:#304238;
+ --muted:#6f7f75;
+ --line:#e6ece3;
+ --peach:#f8eee5;
+ --rose:#f9e8e6;
+ --rose-dark:#a44942;
+ --yellow:#fbf3dc;
+ --yellow-dark:#8a6a24;
+ --shadow:0 8px 26px rgba(48,66,56,.06);
+ --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+
+/* Layout */
+.app{display:flex;min-height:100vh}
+.sidebar{
+ width:268px;background:var(--surface);border-right:1px solid var(--line);
+ padding:20px 14px;display:flex;flex-direction:column;flex-shrink:0;
+ position:sticky;top:0;height:100vh;overflow-y:auto
+}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.brand-mark{width:42px;height:42px;border-radius:14px;background:var(--green-soft);display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.brand-name{font-size:21px;font-weight:800;letter-spacing:.2px;color:var(--green-dark);line-height:1.1}
+.brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.2px;margin-top:3px}
+.nav-caption{font-size:10px;letter-spacing:1.4px;color:#8e9b92;font-weight:700;padding:12px 10px 6px}
+.nav{display:grid;gap:3px}
+.nav button{
+ border:0;background:transparent;color:#5c6c62;text-align:left;
+ padding:9px 10px;border-radius:11px;font-size:13px;
+ display:flex;align-items:center;gap:9px;transition:.15s
+}
+.nav button .ico{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nav button .lbl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav button .num{font-size:10px;color:#9aa69e;font-weight:700;background:#f3f6f1;padding:2px 6px;border-radius:6px}
+.nav button:hover{background:#f3f7f1;color:var(--green-dark)}
+.nav button.active{background:var(--green-soft);color:var(--green-dark);font-weight:700}
+.nav button.active .num{background:var(--green-dark);color:#fff}
+.sidebar-bottom{margin-top:16px;background:#f5f8f3;border-radius:14px;padding:13px;font-size:11px;line-height:1.65;color:#66766c}
+.sidebar-bottom strong{display:block;color:var(--green-dark);font-size:12px;margin-bottom:3px}
+
+.workspace{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+ height:70px;background:rgba(255,255,255,.86);border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;padding:0 30px;
+ position:sticky;top:0;z-index:12;backdrop-filter:blur(12px)
+}
+.top-eyebrow{font-size:10px;letter-spacing:1.4px;color:var(--muted);font-weight:700}
+.top-title{font-weight:800;font-size:15px;margin-top:2px;color:var(--ink)}
+.top-actions{display:flex;align-items:center;gap:10px}
+.quick-sos{
+ border:1px solid #ecc6c2;background:var(--rose);color:var(--rose-dark);
+ padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px
+}
+.quick-sos:hover{background:#f3d8d5}
+.user-chip{display:flex;align-items:center;gap:9px;font-size:12px;color:#5b6b61;background:#f5f8f3;padding:5px 11px 5px 6px;border-radius:999px;border:1px solid var(--line)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--green-soft);display:grid;place-items:center;font-size:15px}
+
+.main{width:100%;max-width:1440px;margin:0 auto;padding:26px 30px 72px}
+.page{display:none;animation:fade .2s ease}.page.active{display:block}
+@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.eyebrow{font-size:11px;letter-spacing:1.6px;color:var(--green);font-weight:800}
+h1{font-size:24px;margin:4px 0 6px;letter-spacing:-.3px;color:var(--ink)}
+.lead{font-size:13px;color:var(--muted);line-height:1.65;margin:0;max-width:780px}
+
+/* Cards & Grids */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);min-width:0}
+.card-title{font-size:15px;font-weight:800;margin:0 0 5px;color:var(--ink)}
+.card-desc{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 14px}
+.grid{display:grid;gap:16px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
+.stat{padding:16px 18px}
+.stat-label{font-size:12px;color:var(--muted);font-weight:600}
+.stat-value{font-size:26px;font-weight:800;margin:6px 0 3px;color:var(--green-dark)}
+.stat-note{font-size:11px;color:var(--muted)}
+.two-col{grid-template-columns:minmax(0,1.45fr) minmax(290px,1fr)}
+.equal-col{grid-template-columns:repeat(2,minmax(0,1fr))}
+.three-col{grid-template-columns:repeat(3,minmax(0,1fr))}
+.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+
+/* 14 Feature Cards */
+.feature{
+ display:flex;gap:12px;align-items:flex-start;padding:14px;background:#fff;
+ border:1px solid var(--line);border-radius:15px;text-align:left;color:inherit;
+ transition:.18s;position:relative
+}
+.feature:hover{transform:translateY(-2px);border-color:#b8ccb6;box-shadow:var(--shadow);background:#fcfdfb}
+.feature.urgent-card{border-color:#efd1ce;background:#fffafa}
+.feature.urgent-card:hover{border-color:#d89c96;background:#fdf3f2}
+.feature-icon{width:40px;height:40px;border-radius:12px;background:var(--green-soft);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.feature.urgent-card .feature-icon{background:var(--rose)}
+.feature-badge{
+ position:absolute;top:11px;right:11px;font-size:10px;font-weight:800;
+ color:#8b9990;background:#f3f6f1;padding:2px 7px;border-radius:999px
+}
+.feature strong{display:block;font-size:13px;margin:1px 0 4px;padding-right:28px;color:var(--ink)}
+.feature small{font-size:11px;color:var(--muted);line-height:1.5;display:block}
+
+/* Buttons & Pills */
+.btn{border:0;background:var(--green);color:#fff;padding:10px 15px;border-radius:11px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.btn:hover{background:var(--green-dark)}
+.btn.light{background:var(--green-soft);color:var(--green-dark)}
+.btn.light:hover{background:#dce8d9}
+.btn.outline{background:#fff;color:var(--green-dark);border:1px solid var(--line)}
+.btn.outline:hover{background:#f6f9f4}
+.btn.danger{background:#b4534c;color:#fff}
+.btn.danger:hover{background:#963f39}
+.btn.small{padding:7px 11px;font-size:11px;border-radius:9px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--green-soft);color:var(--green-dark);font-size:11px;font-weight:700}
+.pill.peach{background:var(--peach);color:#936544}
+.pill.rose{background:var(--rose);color:var(--rose-dark)}
+.pill.yellow{background:var(--yellow);color:var(--yellow-dark)}
+
+/* Welcome Banner */
+.welcome{background:linear-gradient(120deg,#eaf2e7 0%,#f3f6ec 100%);border:1px solid #dde8d9;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:16px}
+.welcome h2{font-size:21px;margin:4px 0 6px;color:var(--green-dark)}
+.welcome p{font-size:13px;color:#5c6e62;margin:0;line-height:1.65}
+.welcome-art{font-size:58px;opacity:.9;flex-shrink:0}
+
+/* Lists & Records */
+.list{display:grid;gap:8px}
+.list-item{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.list-item:last-child{border-bottom:0}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);margin-top:6px;flex-shrink:0}
+.list-item strong{font-size:13px;display:block;color:var(--ink)}
+.list-item small{font-size:12px;color:var(--muted);display:block;margin-top:3px;line-height:1.55}
+
+/* Forms */
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{min-width:0}.field.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:600;color:#55655b;margin-bottom:5px}
+input[type="text"],input[type="date"],input[type="time"],input[type="number"],input[type="tel"],select,textarea{
+ width:100%;border:1px solid #d9e3d6;border-radius:10px;padding:10px 12px;
+ background:#fff;color:var(--ink);outline:none;font-size:13px;transition:.15s
+}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+textarea{resize:vertical;min-height:84px;line-height:1.6}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+
+/* Notices & Alerts */
+.notice{padding:13px 15px;border-radius:13px;background:var(--yellow);color:var(--yellow-dark);font-size:12px;line-height:1.65;margin:12px 0;border:1px solid #efe0b4}
+.notice.red{background:var(--rose);color:var(--rose-dark);border-color:#efd0cd}
+.notice.green{background:var(--green-soft);color:var(--green-dark);border-color:#d4e3d0}
+.empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:13px;background:#fafbf8;border-radius:13px;border:1px dashed var(--line)}
+.record{padding:13px 0;border-bottom:1px solid var(--line)}.record:last-child{border-bottom:0}
+.record-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.record strong{font-size:13px;color:var(--ink)}
+.record p{font-size:12px;color:var(--muted);line-height:1.6;margin:6px 0 0}
+
+/* Labs */
+.lab-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lab-box{background:#f7faf5;border:1px solid var(--line);border-radius:13px;padding:13px}
+.lab-box small{font-size:11px;color:var(--muted);font-weight:700;display:block}
+.lab-box strong{font-size:20px;display:block;margin:5px 0;color:var(--green-dark)}
+.lab-box em{font-size:11px;font-style:normal;color:#627468}
+
+/* Traffic Light System (紅黃綠燈) */
+.traffic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.light-card{border-radius:18px;padding:20px;border:2px solid transparent;display:flex;flex-direction:column;gap:10px}
+.light-card.red{background:#fdf3f2;border-color:#e9beb9}
+.light-card.yellow{background:#fdf8e8;border-color:#ebd79c}
+.light-card.green{background:#eff6ed;border-color:#c6dcc1}
+.light-header{display:flex;align-items:center;gap:12px}
+.lamp{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.lamp.red{background:#c94a42}
+.lamp.yellow{background:#d49b27}
+.lamp.green{background:#4f8a5b}
+.light-card h3{margin:0;font-size:16px}
+.light-card.red h3{color:#9c352e}
+.light-card.yellow h3{color:#7d5d16}
+.light-card.green h3{color:#35633e}
+.light-list{margin:0;padding-left:18px;font-size:12px;line-height:1.7;color:#415247}
+.light-action{margin-top:auto;padding:11px 13px;border-radius:12px;font-size:12px;font-weight:700;line-height:1.55}
+.light-card.red .light-action{background:#f7dedb;color:#8e2d27}
+.light-card.yellow .light-action{background:#f7ecc7;color:#6e5011}
+.light-card.green .light-action{background:#dcebd9;color:#2e5836}
+
+/* Checkboxes in Assessment */
+.check-item{
+ display:flex;align-items:flex-start;gap:10px;padding:11px 13px;
+ border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:.15s
+}
+.check-item:hover{background:#f8faf6;border-color:#c8d8c4}
+.check-item input[type="checkbox"]{width:18px;height:18px;margin-top:2px;accent-color:var(--green-dark);flex-shrink:0}
+.check-item span{font-size:13px;line-height:1.55;color:var(--ink)}
+.check-tag{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}
+.check-tag.red{background:var(--rose);color:var(--rose-dark)}
+.check-tag.yellow{background:var(--yellow);color:var(--yellow-dark)}
+
+/* Red Flag Emergency Cards */
+.flag-card{border-left:5px solid #c94a42;background:#fff;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:14px;padding:16px}
+.flag-card h3{margin:0 0 6px;font-size:15px;color:#9e3630;display:flex;align-items:center;gap:7px}
+.flag-card p{margin:0;font-size:12px;line-height:1.65;color:#4e5e54}
+
+/* Tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tab-btn{
+ border:1px solid var(--line);background:#fff;color:#5a6b60;
+ padding:9px 14px;border-radius:999px;font-size:12px;font-weight:700;transition:.15s
+}
+.tab-btn:hover{background:#f3f7f1}
+.tab-btn.active{background:var(--green-dark);color:#fff;border-color:var(--green-dark)}
+
+/* Side Effects & Knowledge Articles */
+.se-card{border:1px solid var(--line);border-radius:15px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.se-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.se-card h3{margin:0;font-size:15px;color:var(--green-dark)}
+.se-box{background:#f7faf5;border-radius:11px;padding:11px 12px;font-size:12px;line-height:1.65;color:#3f5146}
+.se-warn{background:#fdf3f2;border-radius:11px;padding:10px 12px;font-size:12px;line-height:1.6;color:#983832}
+
+/* Chemo Checklist */
+.progress-bar{height:10px;background:#e8efe5;border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.progress-fill{height:100%;background:var(--green-dark);border-radius:999px;transition:width .25s ease}
+.todo-row{
+ display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+ padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px
+}
+.todo-row.checked{background:#f5f9f4;border-color:#d4e3d0}
+.todo-row.checked .todo-text{text-decoration:line-through;color:var(--muted)}
+.todo-label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;flex:1;margin:0;font-weight:500}
+.todo-label input{width:18px;height:18px;margin-top:2px;accent-color:var(--green-dark);flex-shrink:0}
+
+/* Mood */
+.mood-options{display:flex;flex-wrap:wrap;gap:8px}
+.mood-options button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 13px;font-size:13px;color:var(--ink)}
+.mood-options button.selected{background:var(--green-soft);border-color:var(--green);font-weight:700;color:var(--green-dark)}
+
+/* Mobile Bottom Nav & All-14 Drawer */
+.mobile-nav{display:none}
+.drawer-backdrop{
+ position:fixed;inset:0;background:rgba(30,43,35,.45);z-index:30;
+ display:none;align-items:flex-end;backdrop-filter:blur(2px)
+}
+.drawer-backdrop.open{display:flex}
+.drawer{
+ width:100%;max-height:84vh;background:#fff;border-radius:22px 22px 0 0;
+ padding:18px 16px calc(22px + env(safe-area-inset-bottom));overflow-y:auto;
+ box-shadow:0 -10px 30px rgba(0,0,0,.15)
+}
+.drawer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.drawer-item{
+ display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--line);
+ border-radius:12px;background:#fafbf8;text-align:left;font-size:12px;font-weight:700;color:var(--ink)
+}
+.drawer-item.active{background:var(--green-soft);border-color:var(--green);color:var(--green-dark)}
+
+/* Toast */
+.toast{
+ position:fixed;right:20px;bottom:24px;background:var(--green-dark);color:#fff;
+ padding:12px 18px;border-radius:12px;font-size:13px;font-weight:600;
+ box-shadow:0 10px 24px rgba(0,0,0,.16);z-index:40;opacity:0;
+ transform:translateY(10px);transition:.22s;pointer-events:none
+}
+.toast.show{opacity:1;transform:none}
+
+/* Responsive Breakpoints */
+@media(max-width:1120px){
+ .sidebar{width:236px}
+ .main{padding:22px 22px 72px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .traffic-grid{grid-template-columns:1fr}
+}
+@media(max-width:860px){
+ .two-col,.equal-col,.three-col{grid-template-columns:1fr}
+}
+@media(max-width:740px){
+ .sidebar{display:none}
+ .topbar{height:62px;padding:0 16px}
+ .main{padding:18px 14px 96px}
+ .welcome{padding:18px;flex-direction:column;align-items:flex-start}
+ .welcome-art{font-size:42px}
+ .feature-grid{grid-template-columns:1fr}
+ .lab-grid{grid-template-columns:repeat(2,1fr)}
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .user-name{display:none}
+ .mobile-nav{
+  position:fixed;display:flex;left:0;right:0;bottom:0;z-index:20;
+  background:#fff;border-top:1px solid var(--line);justify-content:space-around;
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -4px 18px rgba(48,66,56,.07)
+ }
+ .mobile-nav button{
+  border:0;background:transparent;color:var(--muted);font-size:10px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;border-radius:10px;min-width:56px
+ }
+ .mobile-nav button.active{background:var(--green-soft);color:var(--green-dark)}
+ .mobile-nav b{font-size:17px;line-height:1.1}
+ .toast{bottom:78px;right:14px;left:14px;text-align:center}
+}
+</style>
 </head>
-<body class="bg-slate-50 min-h-screen text-slate-800 antialiased pb-12">
+<body>
+<div class="app">
+<!-- 左側固定導覽列（完整 14 項獨立功能） -->
+<aside class="sidebar">
+ <div class="brand">
+  <div class="brand-mark">🌿</div>
+  <div>
+   <div class="brand-name">CareOn</div>
+   <div class="brand-sub">CANCER CARE COMPANION</div>
+  </div>
+ </div>
+ <nav class="nav" id="sideNav" aria-label="照護主選單">
+  <div class="nav-caption">日常追蹤與安全警示（01–07）</div>
+  <button class="active" data-page="home"><span class="ico">⌂</span><span class="lbl">照護總覽</span><span class="num">01</span></button>
+  <button data-page="daily"><span class="ico">📝</span><span class="lbl">每日健康日誌</span><span class="num">02</span></button>
+  <button data-page="treatment"><span class="ico">💊</span><span class="lbl">療程與用藥管理</span><span class="num">03</span></button>
+  <button data-page="labs"><span class="ico">🧪</span><span class="lbl">檢驗數據追蹤</span><span class="num">04</span></button>
+  <button data-page="assessment"><span class="ico">🩺</span><span class="lbl">症狀安全評估</span><span class="num">05</span></button>
+  <button data-page="traffic"><span class="ico">🚦</span><span class="lbl">紅黃綠燈照護指引</span><span class="num">06</span></button>
+  <button data-page="emergency"><span class="ico">🚨</span><span class="lbl">緊急症狀警示</span><span class="num">07</span></button>
 
-    <!-- 頂部導覽列 (Header) -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="bg-blue-600 text-white p-2.5 rounded-xl shadow-md shadow-blue-500/20">
-                    <i class="fa-solid fa-user-nurse text-xl"></i>
-                </div>
-                <div>
-                    <h1 class="font-bold text-lg text-slate-900 leading-tight">臨床症狀智慧決策支援系統</h1>
-                    <p class="text-xs text-slate-500">C4.5 機器學習模型演算法應用</p>
-                </div>
-            </div>
-            <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                <span class="w-2 h-2 rounded-full bg-blue-500 mr-2 animate-pulse"></span> 模型訓練集：10 筆標準樣本
-            </span>
-        </div>
-    </header>
+  <div class="nav-caption">衛教、營養與照顧者（08–14）</div>
+  <button data-page="sideeffects"><span class="ico">🩹</span><span class="lbl">副作用衛教專區</span><span class="num">08</span></button>
+  <button data-page="nutrition"><span class="ico">🥗</span><span class="lbl">飲食與營養照護</span><span class="num">09</span></button>
+  <button data-page="chemochecklist"><span class="ico">✅</span><span class="lbl">化療前後注意事項清單</span><span class="num">10</span></button>
+  <button data-page="learn"><span class="ico">📚</span><span class="lbl">癌症照護知識庫</span><span class="num">11</span></button>
+  <button data-page="caregiver"><span class="ico">🤝</span><span class="lbl">照顧者專區</span><span class="num">12</span></button>
+  <button data-page="visit"><span class="ico">📋</span><span class="lbl">回診準備與紀錄</span><span class="num">13</span></button>
+  <button data-page="profile"><span class="ico">🆘</span><span class="lbl">個人與緊急資訊</span><span class="num">14</span></button>
+ </nav>
+ <div class="sidebar-bottom">
+  <strong>🌱 陪你走過每一步</strong>
+  所有資料皆安全儲存於您的瀏覽器本機端，支援隨時更新並於回診時出示討論。
+ </div>
+</aside>
 
-    <!-- 主要內容區 -->
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<div class="workspace">
+<!-- 頂部狀態列 -->
+<header class="topbar">
+ <div>
+  <div class="top-eyebrow">CAREON · 14-MODULE CARE SYSTEM</div>
+  <div class="top-title" id="topTitle">01｜照護總覽</div>
+ </div>
+ <div class="top-actions">
+  <button class="quick-sos" data-go="emergency" title="查看緊急症狀警示">🚨 緊急警示 / 119</button>
+  <div class="user-chip">
+   <div class="avatar">🌼</div>
+   <span class="user-name" id="headerName">使用者您好</span>
+  </div>
+ </div>
+</header>
 
-            <!-- 左側：症狀勾選面板 (5 Columns span) -->
-            <div class="lg:col-span-6 space-y-6">
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
-                        <div class="flex items-center space-x-2">
-                            <i class="fa-solid fa-list-check text-blue-600"></i>
-                            <h2 class="text-base font-bold text-slate-800">1. 病患臨床症狀評估</h2>
-                        </div>
-                        <button onclick="resetSymptoms()" class="text-xs text-slate-400 hover:text-rose-500 transition-colors flex items-center gap-1">
-                            <i class="fa-solid fa-rotate-right"></i> 重設項目
-                        </button>
-                    </div>
+<main class="main">
 
-                    <!-- 5個症狀切換區 (改用現代化互動 Segment Buttons) -->
-                    <div class="space-y-4">
-                        
-                        <!-- 症狀 1: 淋巴腺腫脹 (核心特徵 1) -->
-                        <div class="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/60 transition-all hover:border-blue-300">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center space-x-3">
-                                    <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
-                                        <i class="fa-solid fa-disease text-sm"></i>
-                                    </div>
-                                    <div>
-                                        <span class="font-semibold text-sm text-slate-700">淋巴腺腫脹</span>
-                                        <span class="ml-1 text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded font-medium border border-amber-200">關鍵指標</span>
-                                    </div>
-                                </div>
-                                <div class="flex bg-slate-200/80 p-1 rounded-lg text-xs font-medium space-x-1" id="group-lymph">
-                                    <button onclick="setSymptom('lymph', null)" class="btn-opt px-2.5 py-1 rounded-md text-slate-600 bg-white shadow-sm" data-val="null">未設</button>
-                                    <button onclick="setSymptom('lymph', 'yes')" class="btn-opt px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800" data-val="yes">是</button>
-                                    <button onclick="setSymptom('lymph', 'no')" class="btn-opt px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800" data-val="no">否</button>
-                                </div>
-                            </div>
-                        </div>
+<!-- ==================== 01. 照護總覽 ==================== -->
+<section class="page active" id="page-home">
+ <div class="welcome card">
+  <div>
+   <div class="eyebrow">WELCOME TO CAREON</div>
+   <h2>今天也辛苦了，照護的每一步我們陪你記錄。</h2>
+   <p>整合症狀追蹤、紅黃綠燈分級警訊、腫瘤營養試算、化療前後檢查清單與家屬觀察備餐指南，<br>讓病人與照顧者都能安心、有條理地面對療程。</p>
+  </div>
+  <div class="welcome-art">🌿</div>
+ </div>
 
-                        <!-- 症狀 2: 發燒 (核心特徵 2) -->
-                        <div class="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/60 transition-all hover:border-blue-300">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center space-x-3">
-                                    <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center">
-                                        <i class="fa-solid fa-temperature-high text-sm"></i>
-                                    </div>
-                                    <div>
-                                        <span class="font-semibold text-sm text-slate-700">發燒</span>
-                                        <span class="ml-1 text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded font-medium border border-amber-200">關鍵指標</span>
-                                    </div>
-                                </div>
-                                <div class="flex bg-slate-200/80 p-1 rounded-lg text-xs font-medium space-x-1" id="group-fever">
-                                    <button onclick="setSymptom('fever', null)" class="btn-opt px-2.5 py-1 rounded-md text-slate-600 bg-white shadow-sm" data-val="null">未設</button>
-                                    <button onclick="setSymptom('fever', 'yes')" class="btn-opt px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800" data-val="yes">是</button>
-                                    <button onclick="setSymptom('fever', 'no')" class="btn-opt px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800" data-val="no">否</button>
-                                </div>
-                            </div>
-                        </div>
+ <div class="grid stats">
+  <div class="card stat">
+   <div class="stat-label">今日健康紀錄</div>
+   <div class="stat-value" id="statDaily">0</div>
+   <div class="stat-note">筆今日新增日誌</div>
+  </div>
+  <div class="card stat">
+   <div class="stat-label">待辦療程／用藥</div>
+   <div class="stat-value" id="statTasks">0</div>
+   <div class="stat-note">項尚未標記完成</div>
+  </div>
+  <div class="card stat">
+   <div class="stat-label">追蹤檢驗項目</div>
+   <div class="stat-value" id="statLabs">4</div>
+   <div class="stat-note">WBC / ANC / Hb / PLT</div>
+  </div>
+  <div class="card stat">
+   <div class="stat-label">待問醫師清單</div>
+   <div class="stat-value" id="statVisit">0</div>
+   <div class="stat-note">項回診準備提問</div>
+  </div>
+ </div>
 
-                        <!-- 症狀 3: 喉嚨痛 -->
-                        <div class="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/60 transition-all hover:border-blue-300">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center space-x-3">
-                                    <div class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
-                                        <i class="fa-solid fa-head-side-cough text-sm"></i>
-                                    </div>
-                                    <span class="font-semibold text-sm text-slate-700">喉嚨痛</span>
-                                </div>
-                                <div class="flex bg-slate-200/80 p-1 rounded-lg text-xs font-medium space-x-1" id="group-throat">
-                                    <button onclick="setSymptom('throat', null)" class="btn-opt px-2.5 py-1 rounded-md text-slate-600 bg-white shadow-sm" data-val="null">未設</button>
-                                    <button onclick="setSymptom('throat', 'yes')" class="btn-opt px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800" data-val="yes">是</button>
-                                    <button onclick="setSymptom('throat', 'no')" class="btn-opt px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800" data-val="no">否</button>
-                                </div>
-                            </div>
-                        </div>
+ <div class="grid two-col">
+  <div class="card">
+   <div class="row" style="margin-bottom:12px">
+    <div>
+     <h3 class="card-title">14 項全程照護功能總覽</h3>
+     <p class="card-desc" style="margin:0">功能分類清晰不重複，點擊任一卡片立即進入專屬工具</p>
+    </div>
+    <span class="pill">共 14 項模組</span>
+   </div>
+   <div class="grid feature-grid">
+    <button class="feature" data-go="home"><span class="feature-badge">01</span><span class="feature-icon">⌂</span><span><strong>照護總覽</strong><small>即時照護數據統計、紅黃綠燈速覽與最新日誌摘要</small></span></button>
+    <button class="feature" data-go="daily"><span class="feature-badge">02</span><span class="feature-icon">📝</span><span><strong>每日健康日誌</strong><small>記錄體溫、疼痛指數、食慾、睡眠、排便與不適症狀</small></span></button>
+    <button class="feature" data-go="treatment"><span class="feature-badge">03</span><span class="feature-icon">💊</span><span><strong>療程與用藥管理</strong><small>管理治療排程、居家口服藥物提醒與完成狀態標記</small></span></button>
+    <button class="feature" data-go="labs"><span class="feature-badge">04</span><span class="feature-icon">🧪</span><span><strong>檢驗數據追蹤</strong><small>追蹤 WBC、ANC、Hb、PLT 抽血報告數值與歷史趨勢</small></span></button>
+    <button class="feature" data-go="assessment"><span class="feature-badge">05</span><span class="feature-icon">🩺</span><span><strong>症狀安全評估</strong><small>勾選目前症狀，自動判讀並顯示對應紅黃綠燈行動建議</small></span></button>
+    <button class="feature" data-go="traffic"><span class="feature-badge">06</span><span class="feature-icon">🚦</span><span><strong>紅黃綠燈照護指引</strong><small>紅燈立即就醫、黃燈聯絡團隊、綠燈持續日常觀察標準</small></span></button>
+    <button class="feature urgent-card" data-go="emergency"><span class="feature-badge">07</span><span class="feature-icon">🚨</span><span><strong>緊急症狀警示</strong><small>高辨識度紅旗危急警訊看板與緊急送醫隨身卡資訊</small></span></button>
+    <button class="feature" data-go="sideeffects"><span class="feature-badge">08</span><span class="feature-icon">🩹</span><span><strong>副作用衛教專區</strong><small>八大常見化療與標靶副作用居家緩解技巧與警訊辨識</small></span></button>
+    <button class="feature" data-go="nutrition"><span class="feature-badge">09</span><span class="feature-icon">🥗</span><span><strong>飲食與營養照護</strong><small>副作用飲食對策、低菌熟食原則與每日蛋白質熱量試算</small></span></button>
+    <button class="feature" data-go="chemochecklist"><span class="feature-badge">10</span><span class="feature-icon">✅</span><span><strong>化療前後注意事項清單</strong><small>化療前、當日與返家黃金48小時互動式勾選進度表</small></span></button>
+    <button class="feature" data-go="learn"><span class="feature-badge">11</span><span class="feature-icon">📚</span><span><strong>癌症照護知識庫</strong><small>治療原理、感染防護、口腔清潔與疲倦復健專業衛教</small></span></button>
+    <button class="feature" data-go="caregiver"><span class="feature-badge">12</span><span class="feature-icon">🤝</span><span><strong>照顧者專區</strong><small>家屬觀察異常指標、SBAR通報模板、備餐技巧與情緒支持</small></span></button>
+    <button class="feature" data-go="visit"><span class="feature-badge">13</span><span class="feature-icon">📋</span><span><strong>回診準備與紀錄</strong><small>分類整理看診疑問並支援一鍵複製整份提問清單</small></span></button>
+    <button class="feature" data-go="profile"><span class="feature-badge">14</span><span class="feature-icon">🆘</span><span><strong>個人與緊急資訊</strong><small>保存主治醫院、個管師專線、過敏史與緊急聯絡人</small></span></button>
+   </div>
+  </div>
 
-                        <!-- 症狀 4: 充血 -->
-                        <div class="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/60 transition-all hover:border-blue-300">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center space-x-3">
-                                    <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center">
-                                        <i class="fa-solid fa-droplet text-sm"></i>
-                                    </div>
-                                    <span class="font-semibold text-sm text-slate-700">充血</span>
-                                </div>
-                                <div class="flex bg-slate-200/80 p-1 rounded-lg text-xs font-medium space-x-1" id="group-congestion">
-                                    <button onclick="setSymptom('congestion', null)" class="btn-opt px-2.5 py-1 rounded-md text-slate-600 bg-white shadow-sm" data-val="null">未設</button>
-                                    <button onclick="setSymptom('congestion', 'yes')" class="btn-opt px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800" data-val="yes">是</button>
-                                    <button onclick="setSymptom('congestion', 'no')" class="btn-opt px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800" data-val="no">否</button>
-                                </div>
-                            </div>
-                        </div>
+  <div class="grid" style="align-content:start">
+   <div class="card">
+    <div class="row">
+     <h3 class="card-title">🚦 紅黃綠燈快速行動原則</h3>
+     <button class="btn light small" data-go="traffic">完整分級對照</button>
+    </div>
+    <p class="card-desc">不確定身體變化該怎麼辦時，請依三級燈號快速對應：</p>
+    <div class="list">
+     <div class="list-item">
+      <span class="dot" style="background:#c94a42;width:12px;height:12px"></span>
+      <div><strong>紅燈｜立即就醫或緊急協助（119）</strong><small>呼吸困難、胸痛、意識改變、大量出血、發燒 ≥38°C 合併寒顫或低血壓。</small></div>
+     </div>
+     <div class="list-item">
+      <span class="dot" style="background:#d49b27;width:12px;height:12px"></span>
+      <div><strong>黃燈｜24 小時內聯絡醫療團隊</strong><small>單純微燒 37.5–37.9°C、持續嘔吐或腹瀉超過 24 小時、口腔潰瘍無法進食。</small></div>
+     </div>
+     <div class="list-item">
+      <span class="dot" style="background:#4f8a5b;width:12px;height:12px"></span>
+      <div><strong>綠燈｜持續觀察與做好日常照護</strong><small>輕度疲倦、食慾略減但可正常飲水進食，持續記錄日誌並於回診討論。</small></div>
+     </div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+     <button class="btn small" data-go="assessment">🩺 立即進行症狀安全評估</button>
+     <button class="btn outline small" data-go="emergency">🚨 查看紅旗警訊</button>
+    </div>
+   </div>
 
-                        <!-- 症狀 5: 頭痛 -->
-                        <div class="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/60 transition-all hover:border-blue-300">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center space-x-3">
-                                    <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center">
-                                        <i class="fa-solid fa-brain text-sm"></i>
-                                    </div>
-                                    <span class="font-semibold text-sm text-slate-700">頭痛</span>
-                                </div>
-                                <div class="flex bg-slate-200/80 p-1 rounded-lg text-xs font-medium space-x-1" id="group-headache">
-                                    <button onclick="setSymptom('headache', null)" class="btn-opt px-2.5 py-1 rounded-md text-slate-600 bg-white shadow-sm" data-val="null">未設</button>
-                                    <button onclick="setSymptom('headache', 'yes')" class="btn-opt px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800" data-val="yes">是</button>
-                                    <button onclick="setSymptom('headache', 'no')" class="btn-opt px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800" data-val="no">否</button>
-                                </div>
-                            </div>
-                        </div>
+   <div class="card">
+    <div class="row">
+     <h3 class="card-title">📝 最近的健康日誌</h3>
+     <button class="btn light small" data-go="daily">前往記錄</button>
+    </div>
+    <p class="card-desc">最新一筆體溫與症狀追蹤摘要</p>
+    <div id="homeRecent" class="empty">目前還沒有紀錄，從「02 每日健康日誌」開始吧。</div>
+   </div>
 
-                    </div>
-                </div>
-            </div>
+   <div class="card">
+    <h3 class="card-title">🤝 家屬與化療快速捷徑</h3>
+    <p class="card-desc">協助照顧者掌握觀察重點與療程前後準備</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button class="btn small" data-go="caregiver">🤝 照顧者觀察與備餐</button>
+     <button class="btn light small" data-go="chemochecklist">✅ 化療注意事項清單</button>
+     <button class="btn outline small" data-go="nutrition">🥗 蛋白質熱量試算</button>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
 
-            <!-- 右側：診斷輸出面板 (7 Columns span) -->
-            <div class="lg:col-span-6 space-y-6">
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 h-full flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
-                            <div class="flex items-center space-x-2">
-                                <i class="fa-solid fa-square-poll-vertical text-blue-600"></i>
-                                <h2 class="text-base font-bold text-slate-800">2. C4.5 決策模型診斷結果</h2>
-                            </div>
-                            <span class="text-xs text-slate-400 font-mono">ID: DT-C45-NURSE</span>
-                        </div>
+<!-- ==================== 02. 每日健康日誌 ==================== -->
+<section class="page" id="page-daily">
+ <div class="page-head">
+  <div>
+   <div class="eyebrow">02 · DAILY HEALTH JOURNAL</div>
+   <h1>每日健康日誌</h1>
+   <p class="lead">集中記錄每日體溫、疼痛指數與生活機能變化，協助回診時精準向醫師說明。</p>
+  </div>
+ </div>
+ <div class="grid two-col">
+  <div class="card">
+   <h3 class="card-title">新增今日紀錄</h3>
+   <p class="card-desc">依實際狀況填寫；若體溫達 38°C 以上，請同步前往「05 症狀安全評估」。</p>
+   <form id="dailyForm">
+    <div class="form-grid">
+     <div class="field"><label for="dailyDate">紀錄日期</label><input type="date" id="dailyDate" required></div>
+     <div class="field"><label for="temperature">體溫（°C）</label><input type="number" id="temperature" step=".1" min="34" max="43" placeholder="例如：36.8"></div>
+     <div class="field"><label for="pain">疼痛程度（0–10 分）</label><select id="pain"><option value="">未評估</option><option>0（無痛）</option><option>1</option><option>2</option><option>3（輕微）</option><option>4</option><option>5（中度）</option><option>6</option><option>7（劇烈）</option><option>8</option><option>9</option><option>10（極劇痛）</option></select></div>
+     <div class="field"><label for="appetite">食慾狀況</label><select id="appetite"><option>正常</option><option>稍差（約平時 7 成）</option><option>明顯下降（不足 5 成）</option><option>完全無法進食</option></select></div>
+     <div class="field"><label for="sleep">睡眠狀況</label><select id="sleep"><option>良好</option><option>普通</option><option>難以入睡</option><option>半夜頻繁醒來</option></select></div>
+     <div class="field"><label for="bowel">排便狀況</label><select id="bowel"><option>正常成形</option><option>便秘（超過 2 天未解）</option><option>軟便／輕微腹瀉</option><option>水瀉（每日 ≥4 次）</option></select></div>
+     <div class="field full"><label for="symptom">目前最困擾的症狀</label><select id="symptom"><option>無明顯不適</option><option>疲倦／無力</option><option>噁心／想吐</option><option>口腔黏膜疼痛／破皮</option><option>手腳麻木／刺痛</option><option>食慾不振／味覺改變</option><option>腹瀉／腹部絞痛</option><option>便秘／腹脹</option><option>手足紅腫脫皮</option><option>其他不適</option></select></div>
+     <div class="field full"><label for="dailyNote">補充描述（發生時間、持續多久、是否用藥緩解）</label><textarea id="dailyNote" placeholder="例如：下午 3 點開始覺得微倦，喝水 500ml 並休息後改善……"></textarea></div>
+    </div>
+    <div class="form-actions"><button class="btn" type="submit">儲存健康紀錄</button></div>
+   </form>
+  </div>
+  <div class="card">
+   <h3 class="card-title">歷史健康日誌列表</h3>
+   <p class="card-desc">依最新紀錄排列，看診時可直接出示給醫師參考。</p>
+   <div id="dailyRecords" class="empty">尚無健康日誌紀錄</div>
+  </div>
+ </div>
+</section>
 
-                        <!-- 診斷結果動態顯示區域 -->
-                        <div id="outputContainer" class="min-h-[260px] flex items-center justify-center">
-                            
-                            <!-- 預設：完全空白 / 提示指引 (符合預設無選擇時為空白要求) -->
-                            <div id="emptyState" class="text-center py-10">
-                                <div class="w-16 h-16 bg-slate-100 text-slate-300 rounded-full flex items-center justify-center mx-auto mb-3">
-                                    <i class="fa-solid fa-stethoscope text-2xl"></i>
-                                </div>
-                                <h3 class="text-sm font-semibold text-slate-400">尚無診斷輸出</h3>
-                                <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto">請在左側點選核心症狀（如淋巴腺腫脹與發燒），系統將自動為您帶入分類規則進行判讀。</p>
-                            </div>
+<!-- ==================== 03. 療程與用藥管理 ==================== -->
+<section class="page" id="page-treatment">
+ <div class="page-head">
+  <div>
+   <div class="eyebrow">03 · TREATMENT & MEDICATION</div>
+   <h1>療程與用藥管理</h1>
+   <p class="lead">管理化療、放療、抽血門診排程與居家口服藥物（如止吐藥、類固醇、標靶藥），標記執行狀態。</p>
+  </div>
+ </div>
+ <div class="grid two-col">
+  <div class="card">
+   <h3 class="card-title">新增療程／用藥事項</h3>
+   <p class="card-desc">請依主治醫師或藥師開立之藥袋指示填寫。</p>
+   <form id="taskForm">
+    <div class="form-grid">
+     <div class="field"><label for="taskType">事項分類</label><select id="taskType"><option>化學／標靶治療</option><option>居家口服藥物</option><option>抽血／影像檢查</option><option>門診回診</option></select></div>
+     <div class="field"><label for="taskDate">日期</label><input type="date" id="taskDate" required></div>
+     <div class="field"><label for="taskName">療程或藥物名稱</label><input type="text" id="taskName" placeholder="例如：第 3 次門診化療 / 止吐藥" required></div>
+     <div class="field"><label for="taskTime">預計時間</label><input type="time" id="taskTime"></div>
+     <div class="field full"><label for="taskNote">劑量與醫囑備註</label><textarea id="taskNote" placeholder="例如：飯前 30 分鐘服用 1 顆；化療前需先抽血確認白血球"></textarea></div>
+    </div>
+    <div class="form-actions"><button class="btn" type="submit">新增至清單</button></div>
+   </form>
+  </div>
+  <div class="card">
+   <h3 class="card-title">我的療程與用藥清單</h3>
+   <p class="card-desc">完成後可點擊切換狀態，首頁待辦數量將同步更新。</p>
+   <div id="taskRecords" class="empty">尚未新增任何療程或用藥事項</div>
+  </div>
+ </div>
+ <div class="notice">用藥安全提醒：切勿自行停藥、減量或與未經醫師評估之中草藥、保健食品併服。若服藥後出現過敏紅疹或劇烈不適，請立即聯絡醫療團隊。</div>
+</section>
 
-                            <!-- 診斷卡片 (隱藏，由 JS 動態顯示) -->
-                            <div id="resultCard" class="hidden w-full space-y-5 transition-all-custom">
-                                
-                                <!-- 疾病核心標題 -->
-                                <div id="badgeHeader" class="p-5 rounded-2xl border flex items-center space-x-4 shadow-sm">
-                                    <div id="diseaseIconBox" class="w-14 h-14 rounded-xl flex items-center justify-center text-2xl shadow-inner">
-                                        <i id="diseaseIcon" class="fa-solid"></i>
-                                    </div>
-                                    <div>
-                                        <div class="flex items-center gap-2">
-                                            <span id="diseaseBadge" class="text-xs px-2 py-0.5 rounded font-bold uppercase tracking-wider">高勝率推論</span>
-                                            <span id="icdCode" class="text-[11px] text-slate-400 font-mono">ICD-10</span>
-                                        </div>
-                                        <h3 id="diseaseName" class="text-2xl font-black mt-0.5">--</h3>
-                                    </div>
-                                </div>
+<!-- ==================== 04. 檢驗數據追蹤 ==================== -->
+<section class="page" id="page-labs">
+ <div class="page-head">
+  <div>
+   <div class="eyebrow">04 · LAB RESULTS TRACKER</div>
+   <h1>檢驗數據追蹤</h1>
+   <p class="lead">記錄每次抽血報告關鍵指標（WBC 白血球、ANC 嗜中性球、Hb 血紅素、PLT 血小板），掌握骨髓恢復狀況。</p>
+  </div>
+ </div>
+ <div class="grid two-col">
+  <div class="card">
+   <h3 class="card-title">新增抽血檢驗結果</h3>
+   <p class="card-desc">請依醫院檢驗報告單輸入數值與單位。</p>
+   <form id="labForm">
+    <div class="form-grid">
+     <div class="field"><label for="labDate">檢驗日期</label><input type="date" id="labDate" required></div>
+     <div class="field"><label for="labType">檢驗項目</label><select id="labType"><option value="WBC">白血球 WBC</option><option value="ANC">絕對嗜中性球 ANC</option><option value="Hb">血紅素 Hb</option><option value="PLT">血小板 PLT</option><option value="LiverKidney">肝腎功能（AST/ALT/Cr）</option><option value="TumorMarker">腫瘤指數</option></select></div>
+     <div class="field"><label for="labValue">檢驗數值</label><input type="number" step="any" id="labValue" required placeholder="例如：4.2 或 1500"></div>
+     <div class="field"><label for="labUnit">單位</label><input type="text" id="labUnit" placeholder="例如：10³/µL、/µL、g/dL"></div>
+     <div class="field full"><label for="labNote">報告備註／醫師說明</label><input type="text" id="labNote" placeholder="例如：ANC &gt; 1500 符合本次化療標準"></div>
+    </div>
+    <div class="form-actions"><button class="btn" type="submit">儲存檢驗數值</button></div>
+   </form>
+  </div>
+  <div class="card">
+   <h3 class="card-title">最近一次核心血球看板</h3>
+   <p class="card-desc">自動顯示四項關鍵血球之最新輸入紀錄</p>
+   <div id="latestLabs" class="lab-grid"></div>
+   <div class="notice green" style="margin-top:14px">
+    <strong>常見臨床參考概念（實際標準依各院報告為準）：</strong><br>
+    • <strong>ANC 絕對嗜中性球</strong>：若低於 1,000/µL（尤其 &lt;500/µL）代表感染風險顯著升高，務必落實低菌飲食與戴口罩。<br>
+    • <strong>Hb 血紅素</strong>：偏低易出現頭暈、喘促與疲倦；<strong>PLT 血小板</strong>偏低則需預防碰撞與牙齦出血。
+   </div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3 class="card-title">完整檢驗歷史紀錄</h3>
+  <div id="labRecords" class="empty">尚無檢驗紀錄</div>
+ </div>
+</section>
 
-                                <!-- 推論邏輯路徑 (Decision Tree Logic Trace) -->
-                                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                                        <i class="fa-solid fa-network-wired text-blue-500"></i> 觸發分類規則路徑 (Rule Trail)
-                                    </h4>
-                                    <div id="ruleTrail" class="text-xs font-mono font-medium text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200/80 shadow-2xs">
-                                        --
-                                    </div>
-                                </div>
+<!-- ==================== 05. 症狀安全評估（自動聯動紅黃綠燈） ==================== -->
+<section class="page" id="page-assessment">
+ <div class="page-head">
+  <div>
+   <div class="eyebrow">05 · SYMPTOM SAFETY ASSESSMENT</div>
+   <h1>症狀安全評估</h1>
+   <p class="lead">勾選病人目前或過去 24 小時內出現的症狀，系統將自動判讀對應的「紅燈、黃燈或綠燈」處置建議。</p>
+  </div>
+ </div>
+ <div class="grid two-col">
+  <div class="card">
+   <h3 class="card-title">請勾選目前出現的狀況（可複選）</h3>
+   <p class="card-desc">系統將依據最高風險等級進行分級提示：</p>
+   <div id="warningChecks" class="list">
+    <label class="check-item"><input type="checkbox" data-level="red" value="breath"><span><strong>呼吸困難、喘不過氣、胸悶胸痛或嘴唇發紫</strong><span class="check-tag red">紅燈警訊</span></span></label>
+    <label class="check-item"><input type="checkbox" data-level="red" value="fever_high"><span><strong>發燒達 38.0°C 以上，或伴隨劇烈畏寒發抖、血壓偏低</strong><span class="check-tag red">紅燈警訊</span></span></label>
+    <label class="check-item"><input type="checkbox" data-level="red" value="bleed"><span><strong>持續出血不止、吐血、解黑便／血便或身上突然出現大片瘀青紅點</strong><span class="check-tag red">紅燈警訊</span></span></label>
+    <label class="check-item"><input type="checkbox" data-level="red" value="neuro"><span><strong>意識混亂嗜睡、叫不醒、抽搐、突然劇烈頭痛或單側手腳無力</strong><span class="check-tag red">紅燈警訊</span></span></label>
+    <label class="check-item"><input type="checkbox" data-level="yellow" value="fever_low"><span><strong>體溫微燒（37.5°C – 37.9°C）或注射人工血管處紅腫熱痛</strong><span class="check-tag yellow">黃燈警訊</span></span></label>
+    <label class="check-item"><input type="checkbox" data-level="yellow" value="gi_severe"><span><strong>持續噁心嘔吐或腹瀉（24 小時內 ≥4 次），導致無法喝水或進食</strong><span class="check-tag yellow">黃燈警訊</span></span></label>
+    <label class="check-item"><input type="checkbox" data-level="yellow" value="oral_pain"><span><strong>口腔黏膜嚴重破皮疼痛、吞嚥困難或超過 24 小時幾乎無排尿</strong><span class="check-tag yellow">黃燈警訊</span></span></label>
+    <label class="check-item"><input type="checkbox" data-level="green" value="mild"><span><strong>僅有輕度疲倦、食慾略減、輕微手腳麻木，仍可正常喝水與休息</strong><span class="pill" style="margin-left:6px">綠燈觀察</span></span></label>
+   </div>
+   <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+    <button class="btn" id="assessBtn">🚦 判讀紅黃綠燈處置建議</button>
+    <button class="btn outline" id="clearAssessBtn">清除勾選</button>
+   </div>
+   <div id="assessmentResult" aria-live="polite" style="margin-top:16px"></div>
+  </div>
 
-                                <!-- 護理建議與說明 -->
-                                <div class="bg-blue-50/60 rounded-xl p-4 border border-blue-100">
-                                    <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                                        <i class="fa-solid fa-notes-medical"></i> 臨床護理提醒
-                                    </h4>
-                                    <p id="clinicalNote" class="text-xs text-slate-600 leading-relaxed">
-                                        --
-                                    </p>
-                                </div>
+  <div class="card">
+   <h3 class="card-title">分級評估使用說明</h3>
+   <p class="card-desc">本工具協助您快速對照臨床分級，但不能取代醫師現場診斷。</p>
+   <div class="list">
+    <div class="list-item"><span class="dot" style="background:#c94a42"></span><div><strong>出現任一「紅燈」症狀</strong><small>請勿自行服用退燒藥或止痛藥掩蓋病情，應立即前往急診或撥打 119，並告知目前正在接受癌症治療。</small></div></div>
+    <div class="list-item"><span class="dot" style="background:#d49b27"></span><div><strong>僅出現「黃燈」症狀</strong><small>請於當日或 24 小時內致電主治醫院癌症個案管理師、化療室或門診護理站，由醫療團隊評估是否需提前回診補液或調整藥物。</small></div></div>
+    <div class="list-item"><span class="dot" style="background:#4f8a5b"></span><div><strong>僅有「綠燈」輕微症狀</strong><small>請持續記錄每日健康日誌（體溫、進食量、排便次數），依副作用衛教指南進行居家照護，並列入回診提問清單。</small></div></div>
+   </div>
+   <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn light small" data-go="traffic">🚦 查看完整紅黃綠燈對照表</button>
+    <button class="btn outline small" data-go="profile">🆘 檢視我的緊急聯絡資料</button>
+   </div>
+  </div>
+ </div>
+</section>
 
-                            </div>
+<!-- ==================== 06. 紅黃綠燈照護指引 ==================== -->
+<section class="page" id="page-traffic">
+ <div class="page-head">
+  <div>
+   <div class="eyebrow">06 · TRIAGE TRAFFIC LIGHT GUIDE</div>
+   <h1>紅黃綠燈照護指引</h1>
+   <p class="lead">清楚定義「紅燈立即就醫、黃燈聯絡醫療團隊、綠燈持續觀察做好日常照護」三大標準，讓全家人在突發狀況下有所依循。</p>
+  </div>
+  <button class="btn" data-go="assessment">🩺 前往症狀安全評估</button>
+ </div>
 
-                        </div>
-                    </div>
+ <div class="traffic-grid">
+  <!-- 紅燈 -->
+  <div class="light-card red">
+   <div class="light-header">
+    <div class="lamp red">紅</div>
+    <div>
+     <h3>紅燈｜立即就醫或緊急協助</h3>
+     <span class="pill rose">最高危急等級 · 切勿等待</span>
+    </div>
+   </div>
+   <ul class="light-list">
+    <li><strong>發燒與感染休克徵兆</strong>：耳溫／口溫 ≥ 38.0°C，或伴隨劇烈畏寒發抖、心跳加速、頭暈站不穩。</li>
+    <li><strong>呼吸與心血管警訊</strong>：突然呼吸困難、喘促、胸悶胸痛、咳血或嘴唇指甲發紫。</li>
+    <li><strong>嚴重出血傾向</strong>：按壓 10 分鐘仍無法止血、吐血、解柏油黑便或鮮血便、大片不明瘀青。</li>
+    <li><strong>急性神經學變化</strong>：意識模糊、異常嗜睡叫不醒、抽搐痙攣、單側肢體無力或口齒不清。</li>
+    <li><strong>嚴重脫水</strong>：連續嘔吐或水瀉超過 24 小時且完全無法喝水、尿量極少。</li>
+   </ul>
+   <div class="light-action">
+    🚨 <strong>標準行動</strong>：立即前往就近醫院急診或撥打 <strong>119</strong>！就醫時務必第一時間向檢傷人員說明：「病人正在接受化學／標靶治療」。
+   </div>
+  </div>
 
-                    <!-- 底部免責宣告 -->
-                    <div class="pt-4 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
-                        <span><i class="fa-solid fa-shield-halved mr-1"></i> 本工具僅供教學與決策輔助使用</span>
-                        <span>確定性 Confidence: 100%</span>
-                    </div>
+  <!-- 黃燈 -->
+  <div class="light-card yellow">
+   <div class="light-header">
+    <div class="lamp yellow">黃</div>
+    <div>
+     <h3>黃燈｜聯絡醫療團隊評估</h3>
+     <span class="pill yellow">中度警戒 · 24 小時內通報</span>
+    </div>
+   </div>
+   <ul class="light-list">
+    <li><strong>體溫邊緣偏高</strong>：體溫介於 37.5°C – 37.9°C 持續超過 2 小時，或自覺發熱疲倦。</li>
+    <li><strong>腸胃道症狀加劇</strong>：24 小時內腹瀉 4–6 次、持續噁心吃不下，但尚能少量飲水。</li>
+    <li><strong>黏膜與皮膚異常</strong>：口腔多處潰瘍疼痛影響進食、喉嚨痛、人工血管（Port-A）周圍微紅或滲液。</li>
+    <li><strong>排泄與肢體變化</strong>：超過 3 天未解便且腹脹不適、排尿灼熱疼痛、單側小腿腫脹疼痛。</li>
+    <li><strong>神經末梢影響</strong>：手腳麻木刺痛開始影響扣鈕扣、拿筷子或走路平衡。</li>
+   </ul>
+   <div class="light-action">
+    📞 <strong>標準行動</strong>：主動致電主治醫院<strong>癌症個案管理師、化療室或門診護理站</strong>，依 SBAR 原則回報體溫與症狀細節，確認是否需提前門診處置。
+   </div>
+  </div>
 
-                </div>
-            </div>
+  <!-- 綠燈 -->
+  <div class="light-card green">
+   <div class="light-header">
+    <div class="lamp green">綠</div>
+    <div>
+     <h3>綠燈｜持續觀察與日常照護</h3>
+     <span class="pill">穩定狀態 · 居家自主管理</span>
+    </div>
+   </div>
+   <ul class="light-list">
+    <li><strong>生命徵象穩定</strong>：體溫維持在 36.0°C – 37.4°C 之間，呼吸平順、意識清楚。</li>
+    <li><strong>可控制的輕度不適</strong>：化療後 2–3 天出現輕微疲倦、食慾略減或味覺改變，但每日仍能攝取足夠水分與軟質食物。</li>
+    <li><strong>輕度皮膚或排便變化</strong>：皮膚輕微乾燥搔癢、偶爾輕微軟便或排便略硬，無腹痛或出血。</li>
+    <li><strong>情緒波動</strong>：對療程感到些許緊張或擔憂，但睡眠與日常作息仍可維持。</li>
+   </ul>
+   <div class="light-action">
+    🌿 <strong>標準行動</strong>：持續於「02 每日健康日誌」記錄體溫與飲食狀況，落實勤洗手、戴口罩與高蛋白熟食照護，並將疑問記在「13 回診準備清單」。
+   </div>
+  </div>
+ </div>
+</section>
 
-        </div>
+<!-- ==================== 07. 緊急症狀警示 ==================== -->
+<section class="page" id="page-emergency">
+ <div class="page-head">
+  <div>
+   <div class="eyebrow">07 · EMERGENCY RED FLAGS</div>
+   <h1>緊急症狀警示</h1>
+   <p class="lead">化療後第 7 至 14 天常為白血球與血小板最低點（Nadir），請病人與家屬務必熟記以下紅旗危急警訊。</p>
+  </div>
+  <button class="btn danger" data-go="profile">🆘 編輯個人緊急就醫卡</button>
+ </div>
 
-        <!-- 底部展開：C4.5 決策樹邏輯結構圖 -->
-        <div class="mt-8 bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-            <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-                <i class="fa-solid fa-sitemap text-blue-600"></i> C4.5 決策樹邏輯結構圖 (Decision Tree Map)
-            </h3>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                    <span class="font-bold text-slate-700">【規則 1】</span>
-                    <p class="text-slate-600 mt-1">淋巴腺腫脹 = <span class="font-semibold text-indigo-600">是 (Yes)</span></p>
-                    <p class="text-amber-600 font-bold mt-2">➔ 診斷結果：鏈球菌性喉炎</p>
-                </div>
-                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                    <span class="font-bold text-slate-700">【規則 2】</span>
-                    <p class="text-slate-600 mt-1">淋巴腺腫脹 = <span class="font-semibold text-indigo-600">否</span> & 發燒 = <span class="font-semibold text-rose-600">是</span></p>
-                    <p class="text-blue-600 font-bold mt-2">➔ 診斷結果：感冒</p>
-                </div>
-                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                    <span class="font-bold text-slate-700">【規則 3】</span>
-                    <p class="text-slate-600 mt-1">淋巴腺腫脹 = <span class="font-semibold text-indigo-600">否</span> & 發燒 = <span class="font-semibold text-rose-600">否</span></p>
-                    <p class="text-emerald-600 font-bold mt-2">➔ 診斷結果：過敏</p>
-                </div>
-            </div>
-        </div>
-    </main>
+ <div class="notice red" style="font-size:13px;font-weight:700">
+  ⚠️ 緊急救護提醒：若出現下列任一危急徵兆，請立即撥打台灣緊急醫療救護專線 119，或由家屬陪同前往最近之大型醫院急診室！
+ </div>
 
-    <!-- JavaScript 邏輯引擎 -->
-    <script>
-        // 症狀狀態管理 (預設皆為 null 未選擇)
-        const symptoms = {
-            lymph: null,      // 淋巴腺腫脹 (核心節點 1)
-            fever: null,      // 發燒 (核心節點 2)
-            throat: null,     // 喉嚨痛
-            congestion: null, // 充血
-            headache: null    // 頭痛
-        };
+ <div class="grid equal-col" style="margin-bottom:16px">
+  <div class="flag-card">
+   <h3>🌡️ 1. 嗜中性球低下發燒（Febrile Neutropenia）</h3>
+   <p>單次耳溫／口溫 <strong>≥ 38.0°C</strong>（或持續 1 小時 ≥ 37.8°C），尤其合併畏寒發抖、全身痠痛。這是腫瘤科最常見的急症，可能迅速進展為敗血症，<strong>絕對不可自行吃退燒藥後在家睡覺觀察</strong>，必須立即就醫抽血與施打抗生素。</p>
+  </div>
+  <div class="flag-card">
+   <h3>🫁 2. 急性呼吸困難與胸痛</h3>
+   <p>休息時仍覺得喘、呼吸費力、胸口壓迫劇痛、咳出粉紅色泡沫痰或鮮血，可能與肺栓塞、肺炎、心包膜積水或藥物過敏反應有關，需立即急診給氧與影像檢查。</p>
+  </div>
+  <div class="flag-card">
+   <h3>🩸 3. 嚴重出血與凝血異常</h3>
+   <p>血小板過低時可能引發自發性出血：包括流鼻血或牙齦出血加壓超過 10 分鐘不止、嘔吐物呈咖啡色或鮮紅色、解瀝青狀黑便、血尿，或四肢軀幹突然冒出大量針點狀出血點。</p>
+  </div>
+  <div class="flag-card">
+   <h3>🧠 4. 意識改變與神經學急症</h3>
+   <p>突然反應遲鈍、嗜睡叫不醒、胡言亂語、劇烈頭痛伴隨噴射狀嘔吐、視力模糊、癲癇抽搐或單側手腳無力麻痺，可能為感染、電解質嚴重失衡或中樞神經急症。</p>
+  </div>
+  <div class="flag-card">
+   <h3>💧 5. 無法進食飲水與嚴重脫水</h3>
+   <p>持續嘔吐或嚴重水瀉超過 24 小時，連一口水都喝不下，出現口乾舌燥、皮膚失去彈性、眼窩凹陷、站起時頭暈眼前發黑，或超過 8–12 小時完全沒有排尿。</p>
+  </div>
+  <div class="flag-card">
+   <h3>💉 6. 人工血管（Port-A）或管路異常</h3>
+   <p>注射座周圍皮膚明顯紅腫、發熱、化膿、劇烈疼痛，或同側手臂、頸部、臉部突然腫脹，可能為導管感染或深層靜脈血栓，需立即由醫療團隊處理。</p>
+  </div>
+ </div>
 
-        // 各疾病的視覺設定與護理提示
-        const diseaseConfigs = {
-            '鏈球菌性喉炎': {
-                icd: 'ICD-10: J02.0',
-                bgColor: 'bg-amber-50',
-                borderColor: 'border-amber-200',
-                textColor: 'text-amber-900',
-                iconBoxBg: 'bg-amber-500 text-white',
-                badgeStyle: 'bg-amber-100 text-amber-800 border border-amber-300',
-                icon: 'fa-virus-covid',
-                note: '細菌性感染機率高。請評估是否發燒與咽喉滲出物（Exudates），視需要配合咽喉拭子培養或快速抗原檢測，並依醫囑給予抗生素療程。'
-            },
-            '感冒': {
-                icd: 'ICD-10: J00',
-                bgColor: 'bg-blue-50',
-                borderColor: 'border-blue-200',
-                textColor: 'text-blue-900',
-                iconBoxBg: 'bg-blue-500 text-white',
-                badgeStyle: 'bg-blue-100 text-blue-800 border border-blue-300',
-                icon: 'fa-head-side-cough',
-                note: '多為病毒性上呼吸道感染。建議衛教多休息、補充充足水分，給予症狀治療藥物（退燒、止痛）並觀察體溫變化與呼吸狀況。'
-            },
-            '過敏': {
-                icd: 'ICD-10: J30.9',
-                bgColor: 'bg-emerald-50',
-                borderColor: 'border-emerald-200',
-                textColor: 'text-emerald-900',
-                iconBoxBg: 'bg-emerald-500 text-white',
-                badgeStyle: 'bg-emerald-100 text-emerald-800 border border-emerald-300',
-                icon: 'fa-leaf',
-                note: '通常無發燒與淋巴結腫大。建議詢問過敏史，指導避免接觸環境過敏原（如塵蟎、花粉），必要時依醫囑給予抗組織胺改善症狀。'
-            }
-        };
+ <!-- 同步顯示個人緊急就醫隨身卡 -->
+ <div class="card" style="background:#fffaf9;border-color:#efd0cd">
+  <div class="row">
+   <div>
+    <h3 class="card-title" style="color:var(--rose-dark)">🪪 緊急送醫隨身資訊摘要（同步自「14 個人與緊急資訊」）</h3>
+    <p class="card-desc" style="margin-bottom:8px">急診掛號或聯絡 119 時，可直接出示以下資訊給醫護人員：</p>
+   </div>
+   <button class="btn outline small" data-go="profile">修改資訊</button>
+  </div>
+  <div id="emergencyCardSync" class="se-box" style="background:#fff;border:1px solid #efd0cd"></div>
+ </div>
+</section>
 
-        // 設定症狀值並更新介面
-        function setSymptom(key, value) {
-            symptoms[key] = value;
-            updateSegmentUI(key, value);
-            evaluateDiagnosis();
-        }
+<!-- ==================== 08. 副作用衛教專區 ==================== -->
+<section class="page" id="page-sideeffects">
+ <div class="page-head">
+  <div>
+   <div class="eyebrow">08 · SIDE EFFECTS EDUCATION</div>
+   <h1>副作用衛教專區</h1>
+   <p class="lead">了解常見治療副作用的成因與實證居家緩解對策，掌握「何時居家照護、何時通報醫師」。</p>
+  </div>
+ </div>
 
-        // 更新按鈕UI樣式
-        function updateSegmentUI(key, value) {
-            const container = document.getElementById(`group-${key}`);
-            const buttons = container.querySelectorAll('.btn-opt');
-            
-            buttons.forEach(btn => {
-                const btnVal = btn.getAttribute('data-val');
-                const isMatch = (btnVal === 'null' && value === null) || (btnVal === value);
+ <div class="grid equal-col">
+  <div class="se-card">
+   <div class="se-top"><h3>1. 噁心與嘔吐</h3><span class="pill">常見於化療後 1–5 天</span></div>
+   <div class="se-box"><strong>居家照護對策：</strong><br>• 務必依醫囑規律服用「預防性止吐藥」，不要等開始吐了才吃。<br>• 採少量多餐（每日 5–6 餐），避免空腹過久或一次吃太飽。<br>• 選擇清淡、室溫或微涼食物（如蘇打餅乾、白吐司、蒸蛋），減少油煙氣味刺激；餐後保持坐姿 30–60 分鐘。</div>
+   <div class="se-warn"><strong>⚠️ 通報警訊：</strong>連續嘔吐超過 24 小時、無法喝水服藥，或嘔吐物帶有血絲／咖啡渣樣物質。</div>
+  </div>
 
-                if (isMatch) {
-                    btn.className = 'btn-opt px-2.5 py-1 rounded-md text-slate-800 bg-white shadow-sm font-bold transition-all';
-                } else {
-                    btn.className = 'btn-opt px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition-all';
-                }
-            });
-        }
+  <div class="se-card">
+   <div class="se-top"><h3>2. 白血球低下與感染防護</h3><span class="pill rose">高風險期：化療後 7–14 天</span></div>
+   <div class="se-box"><strong>居家照護對策：</strong><br>• 每日早晚固定測量體溫，並記錄於每日健康日誌。<br>• 飯前、如廁後、外出返家務必使用肥皂濕洗手至少 20 秒。<br>• 避免前往人潮擁擠密閉場所，外出佩戴醫用口罩；嚴格執行「全熟食物」原則，避免生魚片、生菜沙拉與未削皮水果。</div>
+   <div class="se-warn"><strong>⚠️ 通報警訊：</strong>體溫 ≥ 38.0°C、畏寒發抖、喉嚨劇痛、咳嗽有黃綠痰或排尿灼痛。</div>
+  </div>
 
-        // 重設所有症狀
-        function resetSymptoms() {
-            Object.keys(symptoms).forEach(key => {
-                symptoms[key] = null;
-                updateSegmentUI(key, null);
-            });
-            evaluateDiagnosis();
-        }
+  <div class="se-card">
+   <div class="se-top"><h3>3. 口腔黏膜炎（破皮、潰瘍）</h3><span class="pill">常見於化療後 5–10 天</span></div>
+   <div class="se-box"><strong>居家照護對策：</strong><br>• 每日照鏡子檢查舌頭、兩頰內側與牙齦是否有紅腫或白斑。<br>• 進食後及睡前使用「無酒精溫和漱口水」或生理食鹽水（500ml 開水＋半茶匙鹽）漱口，選用超軟毛牙刷。<br>• 避免酸辣、滾燙、堅硬酥脆食物；可改吃涼軟食物（如布丁、豆花、放涼的蒸蛋與濃湯）。</div>
+   <div class="se-warn"><strong>⚠️ 通報警訊：</strong>口腔劇烈疼痛導致無法吞嚥口水或喝水、口腔出現白色斑塊（念珠菌感染徵兆）或合併發燒。</div>
+  </div>
 
-        // 依據 C4.5 決策樹進行推論
-        function evaluateDiagnosis() {
-            const emptyState = document.getElementById('emptyState');
-            const resultCard = document.getElementById('resultCard');
+  <div class="se-card">
+   <div class="se-top"><h3>4. 癌因性疲倦與無力</h3><span class="pill">最常見累積性副作用</span></div>
+   <div class="se-box"><strong>居家照護對策：</strong><br>• 採「能量保存原則」：將重要事情排在精神最好的時段，家務交由家人分擔。<br>• 白天小睡每次不超過 30–45 分鐘，以免影響夜間正常睡眠。<br>• 體力許可時，每天進行 15–20 分鐘溫和散步或伸展，反而有助改善癌因性疲倦。</div>
+   <div class="se-warn"><strong>⚠️ 通報警訊：</strong>疲倦突然急劇惡化、起身即嚴重頭暈眼花、臉色蒼白或稍動就喘（需評估是否貧血）。</div>
+  </div>
 
-            // 檢查是否「未選擇任何症狀」(全為 null)
-            const isAllNull = Object.values(symptoms).every(val => val === null);
+  <div class="se-card">
+   <div class="se-top"><h3>5. 周邊神經病變（手腳麻木刺痛）</h3><span class="pill yellow">需預防跌倒與燙傷</span></div>
+   <div class="se-box"><strong>居家照護對策：</strong><br>• 常見手指尖、腳底出現如戴手套或穿襪子般的麻木、針刺感或對冰冷敏感。<br>• 居家環境保持明亮、移除地上電線與滑動地毯，浴室鋪設防滑墊。<br>• 觸摸熱水或端熱鍋前務必使用隔熱手套或先以手肘試溫，避免因感覺遲鈍而燙傷。</div>
+   <div class="se-warn"><strong>⚠️ 通報警訊：</strong>麻木感往上延伸、無法扣鈕扣或握緊餐具、走路感覺踩在棉花上容易跌倒（回診時務必告知醫師評估調整劑量）。</div>
+  </div>
 
-            if (isAllNull) {
-                emptyState.classList.remove('hidden');
-                resultCard.classList.add('hidden');
-                return;
-            }
+  <div class="se-card">
+   <div class="se-top"><h3>6. 腹瀉與腸道刺激</h3><span class="pill">注意水分與電解質補充</span></div>
+   <div class="se-box"><strong>居家照護對策：</strong><br>• 每次水瀉後補充 200–300ml 溫開水或稀釋運動飲料／口服電解質液。<br>• 暫時改採低渣溫和飲食（白稀飯、白吐司、去皮蘋果泥、香蕉、水煮雞胸肉），避免牛奶、高纖生菜、油炸與辛辣食物。<br>• 如廁後以溫水沖洗或濕紙巾輕拭肛門周圍，塗抹凡士林保護皮膚。</div>
+   <div class="se-warn"><strong>⚠️ 通報警訊：</strong>24 小時內腹瀉 ≥ 4–6 次、糞便帶血或黏液、嚴重腹絞痛或合併發燒。</div>
+  </div>
 
-            // C4.5 邏輯判讀
-            let resultDisease = null;
-            let rulePathStr = '';
+  <div class="se-card">
+   <div class="se-top"><h3>7. 便秘與腸蠕動減慢</h3><span class="pill">常與止吐藥或止痛藥相關</span></div>
+   <div class="se-box"><strong>居家照護對策：</strong><br>• 每日分次飲水 1,500 – 2,000 ml（心肺腎功能限制者請依醫囑）。<br>• 白血球正常時，適量攝取煮熟的高纖蔬菜、燕麥、木瓜、火龍果與黑棗汁。<br>• 每日飯後散步 15 分鐘促進腸道蠕動；若醫師有開立軟便劑，請依指示規律服用。</div>
+   <div class="se-warn"><strong>⚠️ 通報警訊：</strong>超過 3 天未排便、腹部明顯鼓脹疼痛、伴隨噁心嘔吐或完全無法排氣。</div>
+  </div>
 
-            if (symptoms.lymph === 'yes') {
-                // 規則 1
-                resultDisease = '鏈球菌性喉炎';
-                rulePathStr = 'IF [淋巴腺腫脹 = 是] ➔ THEN [診斷結果 = 鏈球菌性喉炎]';
-            } else if (symptoms.lymph === 'no') {
-                if (symptoms.fever === 'yes') {
-                    // 規則 2
-                    resultDisease = '感冒';
-                    rulePathStr = 'IF [淋巴腺腫脹 = 否] AND [發燒 = 是] ➔ THEN [診斷結果 = 感冒]';
-                } else if (symptoms.fever === 'no') {
-                    // 規則 3
-                    resultDisease = '過敏';
-                    rulePathStr = 'IF [淋巴腺腫脹 = 否] AND [發燒 = 否] ➔ THEN [診斷結果 = 過敏]';
-                }
-            }
+  <div class="se-card">
+   <div class="se-top"><h3>8. 手足症候群與皮膚乾燥</h3><span class="pill">常見於特定化療與標靶藥</span></div>
+   <div class="se-box"><strong>居家照護對策：</strong><br>• 每日早晚於手掌、腳底塗抹無香精、高保濕乳液或凡士林，睡前可穿純棉襪加強保濕。<br>• 洗澡水溫不宜過熱（≤ 38°C），避免長時間走路摩擦、穿緊鞋或徒手做家事接觸清潔劑。</div>
+   <div class="se-warn"><strong>⚠️ 通報警訊：</strong>手掌或腳底出現嚴重紅腫疼痛、起水泡、脫皮裂開流血，影響正常行走或抓握。</div>
+  </div>
+ </div>
+</section>
 
-            // 如果核心條件不足以判斷（例如淋巴腺腫脹選了「否」，但發燒還沒選）
-            if (!resultDisease) {
-                emptyState.classList.remove('hidden');
-                resultCard.classList.add('hidden');
-                return;
-            }
+<!-- ==================== 09. 飲食與營養照護（豐富專業版） ==================== -->
+<section class="page" id="page-nutrition">
+ <div class="page-head">
+  <div>
+   <div class="eyebrow">09 · ONCOLOGY NUTRITION CARE</div>
+   <h1>飲食與營養照護</h1>
+   <p class="lead">癌症治療期間需要比平時更高的蛋白質與熱量來修復正常細胞。掌握「高蛋白、足熱量、低菌熟食」三大核心原則。</p>
+  </div>
+ </div>
 
-            // 渲染結果卡片
-            renderResultCard(resultDisease, rulePathStr);
-        }
+ <div class="grid two-col" style="margin-bottom:16px">
+  <!-- 互動式每日營養需求試算器 -->
+  <div class="card">
+   <h3 class="card-title">🧮 每日蛋白質、熱量與水分需求試算工具</h3>
+   <p class="card-desc">依據歐洲臨床營養與代謝學會（ESPEN）腫瘤營養建議區間進行個人化估算：</p>
+   <div class="form-grid">
+    <div class="field"><label for="nutWeight">目前體重（公斤 kg）</label><input type="number" id="nutWeight" min="25" max="180" step="0.5" placeholder="例如：55"></div>
+    <div class="field"><label for="nutStage">目前治療狀態</label>
+     <select id="nutStage">
+      <option value="chemo">化學治療／放療中（高修復需求）</option>
+      <option value="weightloss">近期體重減輕／營養補充期</option>
+      <option value="stable">治療間歇期／穩定期</option>
+     </select>
+    </div>
+   </div>
+   <div style="margin-top:12px">
+    <button class="btn" id="calcNutBtn">計算每日建議攝取量</button>
+   </div>
+   <div id="nutResult" style="margin-top:14px">
+    <div class="se-box">請輸入病人目前體重並點擊「計算每日建議攝取量」，系統將自動換算成具體食物份數概念。</div>
+   </div>
+  </div>
 
-        // 渲染結果面板
-        function renderResultCard(diseaseName, rulePath) {
-            const emptyState = document.getElementById('emptyState');
-            const resultCard = document.getElementById('resultCard');
-            const config = diseaseConfigs[diseaseName];
+  <!-- 低菌安全飲食核心規範 -->
+  <div class="card">
+   <h3 class="card-title">🛡️ 化療期間「低菌安全飲食」五大鐵則</h3>
+   <p class="card-desc">當白血球或嗜中性球偏低時，嚴格把關食物衛生可大幅降低腸胃道感染風險：</p>
+   <div class="list">
+    <div class="list-item"><span class="dot"></span><div><strong>1. 食物務必完全煮熟（中心溫度 &gt; 75°C）</strong><small>禁止生食：生魚片、半熟蛋（溫泉蛋/太陽蛋）、未全熟牛排、生菜沙拉、生醃漬物皆應避免。</small></div></div>
+    <div class="list-item"><span class="dot"></span><div><strong>2. 水果選擇「可去皮、新鮮完整」</strong><small>優先選香蕉、橘子、蘋果、木瓜、奇異果（洗淨削皮後現切現吃）；避免草莓、葡萄、蓮霧等不易去皮或易藏菌水果。</small></div></div>
+    <div class="list-item"><span class="dot"></span><div><strong>3. 飲水與飲品密封衛生</strong><small>飲用煮沸開水或市售密封瓶裝水，避免手搖飲加冰塊、生水或未經高溫殺菌的生乳、鮮榨果汁。</small></div></div>
+    <div class="list-item"><span class="dot"></span><div><strong>4. 餐點當餐食用完畢，避免隔夜菜</strong><small>烹調後室溫放置勿超過 2 小時，建議小份量現煮現吃；外食選擇現點現煮熱食，避開自助餐夾取區。</small></div></div>
+    <div class="list-item"><span class="dot"></span><div><strong>5. 生熟食砧板刀具嚴格分開</strong><small>處理生肉海鮮後徹底洗手並清潔流理台，避免交叉污染。</small></div></div>
+   </div>
+  </div>
+ </div>
 
-            // 填入文字資料
-            document.getElementById('diseaseName').innerText = diseaseName;
-            document.getElementById('icdCode').innerText = config.icd;
-            document.getElementById('ruleTrail').innerText = rulePath;
-            document.getElementById('clinicalNote').innerText = config.note;
+ <!-- 依副作用調整飲食對策 -->
+ <div class="card">
+  <h3 class="card-title">🍽️ 依副作用分類的專業飲食調整對策</h3>
+  <p class="card-desc">點擊下方不同症狀分頁，查看針對性的食材選擇與烹調技巧：</p>
+  <div class="tabs" id="nutTabs">
+   <button class="tab-btn active" data-nut-tab="appetite">食慾不振／體重減輕</button>
+   <button class="tab-btn" data-nut-tab="nausea">噁心／嘔吐</button>
+   <button class="tab-btn" data-nut-tab="oral">口腔潰瘍／吞嚥痛</button>
+   <button class="tab-btn" data-nut-tab="taste">味覺改變／口苦</button>
+   <button class="tab-btn" data-nut-tab="bowel">腹瀉／便秘調整</button>
+  </div>
 
-            // 填入 Icon
-            const iconEl = document.getElementById('diseaseIcon');
-            iconEl.className = `fa-solid ${config.icon}`;
+  <div id="nut-appetite" class="nut-panel">
+   <div class="grid equal-col">
+    <div class="se-box"><strong>✅ 優先補充高蛋白食材：</strong><br>雞蛋（蒸蛋、蛋花湯）、嫩豆腐、豆漿、去皮雞肉、魚肉、瘦肉末、高蛋白營養配方奶。每餐優先吃蛋白質食物，再吃主食與青菜。</div>
+    <div class="se-box"><strong>💡 濃縮熱量小技巧：</strong><br>採「少量多餐（每 2–3 小時吃一次）」；煮粥時用排骨高湯或豆漿代替清水；正餐之間補充蒸蛋、芝麻糊、酪梨牛奶（使用滅菌鮮奶）或腫瘤專用營養品。</div>
+   </div>
+  </div>
 
-            // 套用動態視覺色彩樣式
-            const headerBox = document.getElementById('badgeHeader');
-            headerBox.className = `p-5 rounded-2xl border flex items-center space-x-4 shadow-sm ${config.bgColor} ${config.borderColor} ${config.textColor}`;
+  <div id="nut-nausea" class="nut-panel" style="display:none">
+   <div class="grid equal-col">
+    <div class="se-box"><strong>✅ 推薦溫和止吐食材：</strong><br>微溫或室溫食物（減少熱食氣味散發）、蘇打餅乾、烤吐司、白饅頭、清蒸魚片、檸檬水或薑茶（無潰瘍時適用）。</div>
+    <div class="se-box"><strong>🚫 應避開的誘發食物：</strong><br>油炸物、肥肉、奶油濃湯、過甜蛋糕、氣味濃烈食物（如大蒜、油煙重熱炒）。飲料與固體食物分開攝取，避免胃部過度膨脹。</div>
+   </div>
+  </div>
 
-            const iconBox = document.getElementById('diseaseIconBox');
-            iconBox.className = `w-14 h-14 rounded-xl flex items-center justify-center text-2xl shadow-inner ${config.iconBoxBg}`;
+  <div id="nut-oral" class="nut-panel" style="display:none">
+   <div class="grid equal-col">
+    <div class="se-box"><strong>✅ 滑順冷涼軟質食物：</strong><br>嫩豆腐、蒸蛋、豆花、布丁、果凍、地瓜泥、馬鈴薯泥、放涼的濃湯或將食材用食物調理機打成細滑泥狀，使用吸管進食避開潰瘍處。</div>
+    <div class="se-box"><strong>🚫 嚴格避免刺激性食物：</strong><br>柑橘類果汁（柳橙/檸檬/番茄汁）、醋、辣椒、胡椒、過燙湯品、餅乾洋芋片等尖銳硬物，以免摩擦傷口加劇疼痛。</div>
+   </div>
+  </div>
 
-            const badge = document.getElementById('diseaseBadge');
-            badge.className = `text-xs px-2 py-0.5 rounded font-bold uppercase tracking-wider ${config.badgeStyle}`;
+  <div id="nut-taste" class="nut-panel" style="display:none">
+   <div class="grid equal-col">
+    <div class="se-box"><strong>✅ 改善苦味與金屬味技巧：</strong><br>若覺得紅肉（豬牛羊）有苦味或鐵鏽味，可改吃雞肉、魚肉、海鮮、蛋類與豆製品；烹調前用鳳梨汁、檸檬或香草醃漬肉類去腥提味。</div>
+    <div class="se-box"><strong>💡 餐具與口腔清潔：</strong><br>感覺口中有金屬味時，改用陶瓷、竹木或塑膠餐具取代不鏽鋼湯匙；餐前先用淡鹽水或薄荷水漱口清潔味蕾。</div>
+   </div>
+  </div>
 
-            // 顯示結果
-            emptyState.classList.add('hidden');
-            resultCard.classList.remove('hidden');
-        }
-    </script>
+  <div class="nut-panel" id="nut-bowel" style="display:none">
+   <div class="grid equal-col">
+    <div class="se-box"><strong>💧 腹瀉期飲食（低渣＋補電解質）：</strong><br>吃白稀飯、白麵條、白吐司、蒸蛋、去皮蘋果泥、熟香蕉；補充電解質水與清湯。暫停乳製品、高纖蔬菜、堅果與油膩食物。</div>
+    <div class="se-box"><strong>🌿 便秘期飲食（水分＋水溶性纖維）：</strong><br>每天喝足溫開水，多吃煮熟的木耳、秋葵、地瓜葉、燕麥粥、木瓜與火龍果，搭配適度散步促進腸蠕動。</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ==================== 10. 化療前後注意事項清單 ==================== -->
+<section class="page" id="page-chemochecklist">
+ <div class="page-head">
+  <div>
+   <div class="eyebrow">10 · CHEMOTHERAPY CHECKLIST</div>
+   <h1>化療前後注意事項清單</h1>
+   <p class="lead">涵蓋「化療前 1–3 天準備」、「化療當日配合」與「化療後返家 48 小時觀察」三階段互動式檢查表，勾選進度自動儲存。</p>
+  </div>
+  <button class="btn outline small" id="resetChecklistBtn">重置所有勾選狀態</button>
+ </div>
+
+ <!-- 總完成進度條 -->
+ <div class="card" style="margin-bottom:16px">
+  <div class="row">
+   <div>
+    <h3 class="card-title">本次療程準備完成度</h3>
+    <p class="card-desc" style="margin:0" id="checklistSummary">已完成 0 / 0 項</p>
+   </div>
+   <span class="pill" id="checklistPercent">0%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="checklistBar" style="width:0%"></div></div>
+ </div>
+
+ <div class="grid three-col" id="checklistStages"></div>
+
+ <!-- 自訂個人注意事項 -->
+ <div class="card" style="margin-top:16px">
+  <h3 class="card-title">➕ 新增個人化療注意事項</h3>
+  <p class="card-desc">可加入專屬醫囑（例如：特定藥物需提前吃類固醇、攜帶保溫瓶或冰敷手套等）。</p>
+  <form id="customCheckForm" class="form-grid">
+   <div class="field">
+    <label for="customStage">所屬階段</label>
+    <select id="customStage">
+     <option value="pre">階段一：化療前 1–3 天準備</option>
+     <option value="day">階段二：化療當日攜帶與配合</option>
+     <option value="post">階段三：化療後返家 48 小時觀察</option>
+    </select>
+   </div>
+   <div class="field">
+    <label for="customText">注意事項內容</label>
+    <input type="text" id="customText" required placeholder="例如：治療前一天晚上 8 點服用醫師開立的類固醇">
+   </div>
+   <div class="field full" style="display:flex;justify-content:flex-end">
+    <button class="btn" type="submit">加入檢查清單</button>
+   </div>
+  </form>
+ </div>
+</section>
+
+<!-- ==================== 11. 癌症照護知識庫 ==================== -->
+<section class="page" id="page-learn">
+ <div class="page-head">
+  <div>
+   <div class="eyebrow">11 · CANCER CARE KNOWLEDGE LIBRARY</div>
+   <h1>癌症照護知識庫</h1>
+   <p class="lead">系統化整合腫瘤護理專業衛教知識，幫助病人與家屬建立正確照護觀念，避免誤信偏方。</p>
+  </div>
+ </div>
+
+ <div class="grid three-col">
+  <article class="se-card">
+   <div class="feature-icon">💊</div>
+   <h3>認識化學治療與標靶治療</h3>
+   <p class="card-desc" style="margin:0">了解藥物如何抑制癌細胞分裂，以及為何正常黏膜與血球會出現暫時性反應與自我修復週期。</p>
+   <button class="btn light small" data-article="chemo">閱讀完整衛教</button>
+  </article>
+  <article class="se-card">
+   <div class="feature-icon">🧼</div>
+   <h3>居家感染預防與環境衛生</h3>
+   <p class="card-desc" style="margin:0">白血球低下期間的居家清潔、寵物接觸規範、訪客管理與外出個人防護重點。</p>
+   <button class="btn light small" data-article="infection">閱讀完整衛教</button>
+  </article>
+  <article class="se-card">
+   <div class="feature-icon">👄</div>
+   <h3>口腔黏膜日常清潔與照護</h3>
+   <p class="card-desc" style="margin:0">化療前牙科檢查的重要性、正確軟毛刷牙法與自製生理食鹽水漱口標準比例。</p>
+   <button class="btn light small" data-article="mouth">閱讀完整衛教</button>
+  </article>
+  <article class="se-card">
+   <div class="feature-icon">💉</div>
+   <h3>人工血管（Port-A）居家照護</h3>
+   <p class="card-desc" style="margin:0">植入後的日常活動限制、洗澡防水注意事項、定期沖洗管路時間與異常紅腫辨識。</p>
+   <button class="btn light small" data-article="porta">閱讀完整衛教</button>
+  </article>
+  <article class="se-card">
+   <div class="feature-icon">🧘</div>
+   <h3>治療期間運動與體能復健</h3>
+   <p class="card-desc" style="margin:0">安全有效的低衝擊有氧與肌力維持運動，協助減緩癌因性疲倦並維持肌肉量。</p>
+   <button class="btn light small" data-article="exercise">閱讀完整衛教</button>
+  </article>
+  <article class="se-card">
+   <div class="feature-icon">🌿</div>
+   <h3>保健食品與中草藥使用原則</h3>
+   <p class="card-desc" style="margin:0">為何化療期間不宜自行服用高劑量抗氧化劑、人參、靈芝或未經評估之偏方。</p>
+   <button class="btn light small" data-article="supplements">閱讀完整衛教</button>
+  </article>
+ </div>
+
+ <div id="articleDetail" class="card" style="margin-top:16px;display:none" aria-live="polite"></div>
+</section>
+
+<!-- ==================== 12. 照顧者專區（觀察指標、備餐指南與心理支持） ==================== -->
+<section class="page" id="page-caregiver">
+ <div class="page-head">
+  <div>
+   <div class="eyebrow">12 · CAREGIVER OBSERVATION, MEAL PREP & SUPPORT</div>
+   <h1>照顧者專區</h1>
+   <p class="lead">專為家屬與主要照顧者設計：教您如何系統化觀察病人異常症狀、精準向醫護人員通報、準備安全營養餐點，同時照顧好自己的情緒。</p>
+  </div>
+ </div>
+
+ <div class="tabs" id="cgTabs">
+  <button class="tab-btn active" data-cg-tab="observe">🔍 1. 如何觀察病人異常症狀與通報</button>
+  <button class="tab-btn" data-cg-tab="meal">🍲 2. 如何準備適合的治療期餐點</button>
+  <button class="tab-btn" data-cg-tab="support">💗 3. 照顧者情緒日記與喘息支持</button>
+ </div>
+
+ <!-- 分頁一：家屬觀察指標與 SBAR 通報 -->
+ <div id="cg-observe">
+  <div class="grid two-col">
+   <div class="card">
+    <h3 class="card-title">家屬每日五大關鍵觀察指標</h3>
+    <p class="card-desc">許多病人因為怕家人擔心會隱忍不說，建議家屬每天透過以下 5 個面向主動細心觀察：</p>
+    <div class="list">
+     <div class="list-item"><span class="dot"></span><div><strong>1. 精神與意識反應（最敏感指標）</strong><small>觀察病人說話是否清楚、眼神是否呆滯、白天是否異常嗜睡叫不醒，或出現煩躁不安。長輩感染時常先表現為「精神變差、吃不下」而非高燒。</small></div></div>
+     <div class="list-item"><span class="dot"></span><div><strong>2. 體溫與末梢循環</strong><small>每天早晚及自覺發冷時量體溫。若發現手腳冰冷、打寒顫、臉色潮紅或呼吸變快，即使當下體溫僅 37.6°C 也應在 30 分鐘後複測。</small></div></div>
+     <div class="list-item"><span class="dot"></span><div><strong>3. 實際進食量與飲水／排尿量</strong><small>記錄每餐吃了平時的幾成、喝了幾杯水。留意尿液顏色是否變深黃、排尿次數是否明顯減少（脫水警訊）。</small></div></div>
+     <div class="list-item"><span class="dot"></span><div><strong>4. 口腔、皮膚與注射部位</strong><small>詢問吞嚥是否疼痛；觀察四肢皮膚有無新增紅點、瘀青，以及人工血管（Port-A）周圍貼布有無滲濕或紅腫。</small></div></div>
+     <div class="list-item"><span class="dot"></span><div><strong>5. 排便型態與行走平衡</strong><small>留意是否連續多日未解便或水瀉；觀察起身走路是否步伐不穩、容易絆倒（評估周邊神經麻木或貧血頭暈）。</small></div></div>
+    </div>
+   </div>
+
+   <div class="card">
+    <div class="row">
+     <div>
+      <h3 class="card-title">📞 家屬致電醫療團隊 SBAR 精準通報模板</h3>
+      <p class="card-desc">打電話給個管師或化療室前，先整理這 4 點，醫護人員能最快給出正確指示：</p>
+     </div>
+     <button class="btn light small" id="copySbarBtn">複製通報模板</button>
+    </div>
+    <div class="se-box" id="sbarTemplate" style="font-size:12px;line-height:1.75;background:#f7faf5">
+     <strong>【S 情境 Situation】</strong>：您好，我是病人（姓名）的家屬，目前在貴院接受（癌別／化療藥物）治療，今天是化療後第（X）天。<br>
+     <strong>【B 背景 Background】</strong>：最近一次抽血白血球／ANC 為（數值），平時沒有／有（高血壓、糖尿病等病史）。<br>
+     <strong>【A 評估 Assessment】</strong>：目前出現的異常是（例如：耳溫 38.2°C 合併發冷／今日水瀉 5 次），從（時間點）開始。<br>
+     <strong>【R 建議 Request】</strong>：請問我們現在應該先吃退燒止瀉藥觀察，還是需要立刻帶回急診／門診處理？
+    </div>
+    <div class="notice" style="margin-top:14px">
+     <strong>陪診與居家溝通小提醒：</strong>鼓勵病人用 0–10 分表達疼痛或不適，避免說「你要加油、多吃一點才有體力」，改說「我們今天先試試兩口蒸蛋，吃不下沒關係，我們慢慢調整」。
+    </div>
+   </div>
+  </div>
+ </div>
+
+ <!-- 分頁二：家屬如何準備適合的餐點 -->
+ <div id="cg-meal" style="display:none">
+  <div class="grid equal-col">
+   <div class="card">
+    <h3 class="card-title">🍲 照顧者備餐四步驟：安全、營養又省力</h3>
+    <p class="card-desc">掌握備餐技巧，讓家屬不必每天在廚房忙到精疲力竭，病人也吃得下、吸收好：</p>
+    <div class="list">
+     <div class="list-item"><span class="dot"></span><div><strong>步驟一：採買新鮮小包裝食材</strong><small>選擇小份量真空包裝肉片、去刺魚菲力、盒裝嫩豆腐、洗選蛋、嫩葉蔬菜與可去皮水果。避免購買散裝熟食或醃漬加工品。</small></div></div>
+     <div class="list-item"><span class="dot"></span><div><strong>步驟二：分裝冷凍「一人份備餐包」</strong><small>買回家的肉類與魚片先按單次食用量（約 1 掌心大）分裝冷凍。每餐只需拿出一小包解凍烹調，確保新鮮不吃隔夜菜。</small></div></div>
+     <div class="list-item"><span class="dot"></span><div><strong>步驟三：善用「蒸、燉、煮」減少油煙</strong><small>化療病人常對煎炸油煙感到噁心。多利用電鍋清蒸魚、山藥排骨湯、番茄豆腐肉末粥，既保留營養又不刺激嗅覺。</small></div></div>
+     <div class="list-item"><span class="dot"></span><div><strong>步驟四：準備「隨時可吃的營養點心盒」</strong><small>在餐桌旁準備獨立包裝蘇打餅乾、保久乳／無糖豆漿、蒸熟地瓜或商業營養補充品，病人稍微有胃口時隨時能補充。</small></div></div>
+    </div>
+   </div>
+
+   <div class="card">
+    <h3 class="card-title">📅 一日治療期家屬備餐範例菜單</h3>
+    <p class="card-desc">兼顧「低菌全熟、高蛋白、易吞嚥、少量多餐」的實用搭配：</p>
+    <div class="se-box" style="margin-bottom:10px">
+     <strong>🌅 早餐（溫和好消化）：</strong><br>
+     無糖溫豆漿 1 杯 ＋ 蒸蛋 1 碗 ＋ 軟吐司夾起司片（全熟加熱）。
+    </div>
+    <div class="se-box" style="margin-bottom:10px">
+     <strong>☀️ 午餐（高蛋白主餐）：</strong><br>
+     軟白飯或雜糧粥 ＋ 清蒸鱸魚菲力（去刺）＋ 燙嫩地瓜葉（淋少許橄欖油）＋ 豆腐味噌湯。
+    </div>
+    <div class="se-box" style="margin-bottom:10px">
+     <strong>🍵 下午點心（補充熱量）：</strong><br>
+     現削香蕉半根或木瓜切塊 ＋ 芝麻糊或腫瘤營養補充飲品 1 罐。
+    </div>
+    <div class="se-box">
+     <strong>🌙 晚餐（清爽不油膩）：</strong><br>
+     香菇雞肉滑蛋粥（雞胸肉切細丁煮軟）＋ 燉煮白蘿蔔胡蘿蔔軟塊。
+    </div>
+   </div>
+  </div>
+ </div>
+
+ <!-- 分頁三：照顧者與病人情緒支持 -->
+ <div id="cg-support" style="display:none">
+  <div class="grid two-col">
+   <div class="card">
+    <h3 class="card-title">今天的心情記錄（病人與照顧者皆可使用）</h3>
+    <p class="card-desc">照顧是一場馬拉松，允許自己有疲憊、焦慮或無力的時刻。</p>
+    <div class="mood-options" id="moodOptions">
+     <button type="button" data-mood="平靜 🌿">🌿 平靜</button>
+     <button type="button" data-mood="感恩 ☀️">☀️ 感恩</button>
+     <button type="button" data-mood="焦慮 🌧️">🌧️ 焦慮</button>
+     <button type="button" data-mood="難過 💧">💧 難過</button>
+     <button type="button" data-mood="疲憊 🌙">🌙 疲憊</button>
+     <button type="button" data-mood="壓力大 🔥">🔥 壓力大</button>
+    </div>
+    <div class="field" style="margin-top:14px">
+     <label for="moodNote">寫下今天的心情或想對自己說的話</label>
+     <textarea id="moodNote" placeholder="例如：今天陪爸爸順利完成化療，雖然很累但覺得很踏實……"></textarea>
+    </div>
+    <button class="btn" id="saveMood" style="margin-top:12px">保存心情日記</button>
+    <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
+    <h4 class="card-title">歷史心情日記</h4>
+    <div id="moodRecords" class="empty">尚未留下心情紀錄</div>
+   </div>
+
+   <div class="card">
+    <h3 class="card-title">喘息與社會資源連結</h3>
+    <p class="card-desc">您不需要一個人扛下所有照顧責任：</p>
+    <div class="list">
+     <div class="list-item"><span class="dot"></span><div><strong>每日 15 分鐘照顧者喘息時間</strong><small>每天固定留給自己一段不受打擾的時間喝杯熱茶、散步或深呼吸，照顧好自己才能走得長遠。</small></div></div>
+     <div class="list-item"><span class="dot"></span><div><strong>善用醫院癌症資源中心與社工師</strong><small>各大醫院均設有「癌症資源中心」，提供免費假髮租借、營養品補助諮詢、心理諮商與照顧技巧指導。</small></div></div>
+     <div class="list-item"><span class="dot"></span><div><strong>台灣長照 1966 專線與病友團體</strong><small>符合資格者可撥打 1966 申請居家照護或喘息服務；亦可洽詢台灣癌症基金會（02-8787-9907）或癌症希望基金會（0809-010-580）。</small></div></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ==================== 13. 回診準備與紀錄 ==================== -->
+<section class="page" id="page-visit">
+ <div class="page-head">
+  <div>
+   <div class="eyebrow">13 · APPOINTMENT PREPARATION</div>
+   <h1>回診準備與紀錄</h1>
+   <p class="lead">平時想到疑問就先記下來，看診時逐一勾選確認，也支援一鍵複製整份清單帶進診間。</p>
+  </div>
+ </div>
+ <div class="grid two-col">
+  <div class="card">
+   <h3 class="card-title">新增回診提問</h3>
+   <p class="card-desc">建議將最擔心的 3 個問題排在最前面詢問醫師。</p>
+   <form id="visitForm">
+    <div class="field" style="margin-bottom:12px">
+     <label for="visitCategory">問題分類</label>
+     <select id="visitCategory">
+      <option>症狀與副作用</option>
+      <option>治療計畫與療程</option>
+      <option>藥物與服用方式</option>
+      <option>檢驗報告解讀</option>
+      <option>飲食營養與生活</option>
+      <option>其他事項</option>
+     </select>
+    </div>
+    <div class="field">
+     <label for="visitQuestion">想詢問醫師的問題</label>
+     <textarea id="visitQuestion" required placeholder="例如：最近手指尖有點麻木，需要補充維生素 B 群或調整藥物劑量嗎？"></textarea>
+    </div>
+    <div class="form-actions"><button class="btn" type="submit">加入提問清單</button></div>
+   </form>
+  </div>
+  <div class="card">
+   <div class="row" style="margin-bottom:10px">
+    <div>
+     <h3 class="card-title">我的回診提問清單</h3>
+     <p class="card-desc" style="margin:0">看診時可逐項標記已詢問</p>
+    </div>
+    <button class="btn light small" id="copyQuestions">📋 複製整份清單</button>
+   </div>
+   <div id="visitRecords" class="empty">尚無待詢問問題</div>
+  </div>
+ </div>
+</section>
+
+<!-- ==================== 14. 個人與緊急資訊 ==================== -->
+<section class="page" id="page-profile">
+ <div class="page-head">
+  <div>
+   <div class="eyebrow">14 · PERSONAL & EMERGENCY INFO</div>
+   <h1>個人與緊急資訊</h1>
+   <p class="lead">集中保存主治醫院、個管師分機、過敏藥物與緊急聯絡人，資料將自動同步至「07 緊急症狀警示」隨身卡。</p>
+  </div>
+ </div>
+ <div class="grid two-col">
+  <div class="card">
+   <h3 class="card-title">編輯個人與就醫基本資料</h3>
+   <p class="card-desc">資料僅儲存在目前瀏覽器本機端，安全隱私。</p>
+   <form id="profileForm">
+    <div class="form-grid">
+     <div class="field"><label for="profileName">病人稱呼／姓名</label><input type="text" id="profileName" placeholder="例如：林先生 / 林小姐"></div>
+     <div class="field"><label for="profilePhone">主要聯絡電話</label><input type="tel" id="profilePhone" placeholder="例如：0912-345-678"></div>
+     <div class="field"><label for="emergencyName">緊急聯絡人（姓名／關係）</label><input type="text" id="emergencyName" placeholder="例如：林太太（配偶）"></div>
+     <div class="field"><label for="emergencyPhone">緊急聯絡人電話</label><input type="tel" id="emergencyPhone" placeholder="例如：0922-888-999"></div>
+     <div class="field full"><label for="hospitalInfo">主治醫院／科別／個管師聯絡專線</label><input type="text" id="hospitalInfo" placeholder="例如：台大醫院 腫瘤醫學部 / 個管師分機 12345"></div>
+     <div class="field full"><label for="allergy">藥物或食物過敏史</label><textarea id="allergy" placeholder="例如：對盤尼西林過敏；若無請填寫「無已知過敏史」"></textarea></div>
+     <div class="field full"><label for="medicalInfo">重要治療摘要（目前療程、人工血管位置等）</label><textarea id="medicalInfo" placeholder="例如：目前接受第 3 週期化學治療，右側鎖骨下植入人工血管（Port-A）"></textarea></div>
+    </div>
+    <div class="form-actions"><button class="btn" type="submit">儲存個人與緊急資訊</button></div>
+   </form>
+  </div>
+
+  <div class="card">
+   <h3 class="card-title">緊急求助與隨身聯絡資訊</h3>
+   <div class="list">
+    <div class="list-item"><span class="feature-icon">🚑</span><div><strong>台灣緊急醫療救護專線：119</strong><small>遇有呼吸困難、胸痛、意識不清或大量出血等紅燈危急狀況請立即撥打。</small></div></div>
+    <div class="list-item"><span class="feature-icon">🏥</span><div><strong>治療醫院 24 小時急診與個管師</strong><small>建議將主治醫院的急診電話與癌症個管師專線填寫於左側欄位，方便全家隨時查詢。</small></div></div>
+    <div class="list-item"><span class="feature-icon">🎒</span><div><strong>急診就醫必備隨身袋建議</strong><small>健保卡、身分證、目前口服藥袋、最近一次抽血報告單、本頁緊急資訊卡與乾淨替換口罩。</small></div></div>
+   </div>
+   <div class="notice red">請勿將本網頁當作自動通報系統；發生緊急狀況時，請由家屬直接撥打 119 或前往急診。</div>
+  </div>
+ </div>
+</section>
+
+</main>
+</div>
+</div>
+
+<!-- 手機版底部快速導覽列 ＋ 全部 14 項功能選單按鈕 -->
+<nav class="mobile-nav" id="mobileNav" aria-label="手機版導覽列">
+ <button class="active" data-page="home"><b>⌂</b>總覽</button>
+ <button data-page="daily"><b>📝</b>日誌</button>
+ <button data-page="assessment"><b>🩺</b>評估</button>
+ <button data-page="traffic"><b>🚦</b>紅黃綠燈</button>
+ <button type="button" id="openAllMenuBtn"><b>☰</b>全部14項</button>
+</nav>
+
+<!-- 手機版「全部 14 項功能」滑出式抽屜選單 -->
+<div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true">
+ <div class="drawer" role="dialog" aria-label="全部 14 項照護功能">
+  <div class="row">
+   <div>
+    <strong style="font-size:15px;color:var(--green-dark)">🌿 CareOn 全部 14 項照護功能</strong>
+    <div style="font-size:11px;color:var(--muted)">點擊任一功能立即切換</div>
+   </div>
+   <button class="btn outline small" id="closeDrawerBtn">關閉 ✕</button>
+  </div>
+  <div class="drawer-grid" id="drawerGrid"></div>
+ </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const today = new Date().toISOString().slice(0, 10);
+['dailyDate', 'taskDate', 'labDate'].forEach(id => { if ($(id)) $(id).value = today; });
+
+// 安全剪貼簿複製函式（相容 iframe 環境）
+function copyTextSafe(text, successMsg) {
+ if (!text) { toast('目前沒有可複製的內容'); return; }
+ const ta = document.createElement('textarea');
+ ta.value = text;
+ ta.style.position = 'fixed';
+ ta.style.opacity = '0';
+ document.body.appendChild(ta);
+ ta.select();
+ try {
+  document.execCommand('copy');
+  toast(successMsg || '已複製到剪貼簿');
+ } catch (err) {
+  toast('複製失敗，請手動選取文字複製');
+ }
+ document.body.removeChild(ta);
+}
+
+// Toast 提示
+let toastTimer;
+function toast(msg) {
+ const el = $('toast');
+ el.textContent = msg;
+ el.classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+// HTML 跳脫防 XSS
+function esc(s) {
+ return String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+ }[c]));
+}
+
+// 14 項核心模組定義（與側邊欄、總覽卡片、手機抽屜 100% 同步）
+const modules = [
+ { page: 'home', num: '01', icon: '⌂', label: '照護總覽' },
+ { page: 'daily', num: '02', icon: '📝', label: '每日健康日誌' },
+ { page: 'treatment', num: '03', icon: '💊', label: '療程與用藥管理' },
+ { page: 'labs', num: '04', icon: '🧪', label: '檢驗數據追蹤' },
+ { page: 'assessment', num: '05', icon: '🩺', label: '症狀安全評估' },
+ { page: 'traffic', num: '06', icon: '🚦', label: '紅黃綠燈照護指引' },
+ { page: 'emergency', num: '07', icon: '🚨', label: '緊急症狀警示' },
+ { page: 'sideeffects', num: '08', icon: '🩹', label: '副作用衛教專區' },
+ { page: 'nutrition', num: '09', icon: '🥗', label: '飲食與營養照護' },
+ { page: 'chemochecklist', num: '10', icon: '✅', label: '化療前後注意事項清單' },
+ { page: 'learn', num: '11', icon: '📚', label: '癌症照護知識庫' },
+ { page: 'caregiver', num: '12', icon: '🤝', label: '照顧者專區' },
+ { page: 'visit', num: '13', icon: '📋', label: '回診準備與紀錄' },
+ { page: 'profile', num: '14', icon: '🆘', label: '個人與緊急資訊' }
+];
+
+const pageTitleMap = Object.fromEntries(modules.map(m => [m.page, `${m.num}｜${m.label}`]));
+
+// 渲染手機抽屜選單
+function renderDrawer(activePage = 'home') {
+ $('drawerGrid').innerHTML = modules.map(m => `
+  <button type="button" class="drawer-item ${m.page === activePage ? 'active' : ''}" data-page="${m.page}">
+   <span>${m.icon}</span>
+   <span>${m.num} ${m.label}</span>
+  </button>
+ `).join('');
+}
+
+// 頁面切換邏輯
+function go(page) {
+ if (!pageTitleMap[page]) page = 'home';
+ document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+ document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+ $('topTitle').textContent = pageTitleMap[page];
+ renderDrawer(page);
+ closeDrawer();
+ window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openDrawer() {
+ $('drawerBackdrop').classList.add('open');
+ $('drawerBackdrop').setAttribute('aria-hidden', 'false');
+}
+function closeDrawer() {
+ $('drawerBackdrop').classList.remove('open');
+ $('drawerBackdrop').setAttribute('aria-hidden', 'true');
+}
+
+$('openAllMenuBtn').addEventListener('click', openDrawer);
+$('closeDrawerBtn').addEventListener('click', closeDrawer);
+$('drawerBackdrop').addEventListener('click', e => { if (e.target === $('drawerBackdrop')) closeDrawer(); });
+
+document.addEventListener('click', e => {
+ const nav = e.target.closest('[data-page]');
+ if (nav) { go(nav.dataset.page); return; }
+ const jump = e.target.closest('[data-go]');
+ if (jump) { go(jump.dataset.go); return; }
+});
+
+// ==================== localStorage 資料管理 ====================
+const listKeys = ['dailyRecords', 'tasks', 'labs', 'moods', 'questions'];
+const data = {};
+listKeys.forEach(k => {
+ try { data[k] = JSON.parse(localStorage.getItem('careon_v2_' + k)) || []; }
+ catch { data[k] = []; }
+});
+
+let profile = {};
+try { profile = JSON.parse(localStorage.getItem('careon_v2_profile')) || {}; } catch {}
+
+function save(k) {
+ localStorage.setItem('careon_v2_' + k, JSON.stringify(data[k]));
+}
+
+// ==================== 02. 每日健康日誌 ====================
+function renderDaily() {
+ const el = $('dailyRecords');
+ if (!data.dailyRecords.length) {
+  el.className = 'empty';
+  el.textContent = '尚無健康日誌紀錄';
+ } else {
+  el.className = '';
+  el.innerHTML = [...data.dailyRecords].reverse().map((r, i) => {
+   const idx = data.dailyRecords.length - 1 - i;
+   const tempNum = parseFloat(r.temp);
+   const tempBadge = !isNaN(tempNum) && tempNum >= 38 ? '<span class="pill rose">⚠️ 發燒 ≥38°C</span>' : '';
+   return `
+    <div class="record">
+     <div class="record-top">
+      <div><strong>${esc(r.date)}｜${esc(r.symptom)}</strong> ${tempBadge}</div>
+      <button type="button" class="btn outline small" data-delete="dailyRecords" data-index="${idx}">刪除</button>
+     </div>
+     <p>
+      體溫：<strong>${esc(r.temp || '未填')} °C</strong> ｜ 疼痛：${esc(r.pain || '未評估')}<br>
+      食慾：${esc(r.appetite)} ｜ 睡眠：${esc(r.sleep)} ｜ 排便：${esc(r.bowel)}<br>
+      備註：${esc(r.note || '無補充描述')}
+     </p>
+    </div>`;
+  }).join('');
+ }
+
+ const last = data.dailyRecords.at(-1);
+ $('homeRecent').innerHTML = last
+  ? `<div class="se-box" style="text-align:left"><strong>${esc(last.date)}｜${esc(last.symptom)}</strong><br>體溫：${esc(last.temp || '未填')} °C ｜ 食慾：${esc(last.appetite)}<br><small style="color:var(--muted)">${esc(last.note || '無補充描述')}</small></div>`
+  : '目前還沒有紀錄，從「02 每日健康日誌」開始吧。';
+ $('homeRecent').className = last ? '' : 'empty';
+ $('statDaily').textContent = data.dailyRecords.filter(r => r.date === today).length;
+}
+
+$('dailyForm').addEventListener('submit', e => {
+ e.preventDefault();
+ const tempVal = $('temperature').value;
+ data.dailyRecords.push({
+  date: $('dailyDate').value,
+  temp: tempVal,
+  pain: $('pain').value,
+  appetite: $('appetite').value,
+  sleep: $('sleep').value,
+  bowel: $('bowel').value,
+  symptom: $('symptom').value,
+  note: $('dailyNote').value
+ });
+ save('dailyRecords');
+ renderDaily();
+ e.target.reset();
+ $('dailyDate').value = today;
+ if (parseFloat(tempVal) >= 38) {
+  toast('⚠️ 偵測到體溫 ≥38°C，請立即確認紅燈警訊並聯絡醫療團隊！');
+ } else {
+  toast('今日健康日誌已儲存');
+ }
+});
+
+// ==================== 03. 療程與用藥管理 ====================
+function renderTasks() {
+ const el = $('taskRecords');
+ if (!data.tasks.length) {
+  el.className = 'empty';
+  el.textContent = '尚未新增任何療程或用藥事項';
+ } else {
+  el.className = '';
+  el.innerHTML = [...data.tasks].reverse().map((t, i) => {
+   const idx = data.tasks.length - 1 - i;
+   return `
+    <div class="record">
+     <div class="record-top">
+      <div><strong>${esc(t.name)}</strong> <span class="pill">${esc(t.type)}</span></div>
+      <button type="button" class="btn outline small" data-delete="tasks" data-index="${idx}">刪除</button>
+     </div>
+     <p>${esc(t.date)} ${esc(t.time || '時間未定')}<br>${esc(t.note || '無醫囑備註')}</p>
+     <div class="row" style="margin-top:8px">
+      <span class="pill ${t.done ? '' : 'peach'}">${t.done ? '✓ 已完成' : '待執行'}</span>
+      <button type="button" class="btn light small" data-toggle-task="${idx}">${t.done ? '標記為未完成' : '標記為已完成'}</button>
+     </div>
+    </div>`;
+  }).join('');
+ }
+ $('statTasks').textContent = data.tasks.filter(t => !t.done).length;
+}
+
+$('taskForm').addEventListener('submit', e => {
+ e.preventDefault();
+ data.tasks.push({
+  type: $('taskType').value,
+  date: $('taskDate').value,
+  name: $('taskName').value,
+  time: $('taskTime').value,
+  note: $('taskNote').value,
+  done: false
+ });
+ save('tasks');
+ renderTasks();
+ e.target.reset();
+ $('taskDate').value = today;
+ toast('療程／用藥事項已新增');
+});
+
+// ==================== 04. 檢驗數據追蹤 ====================
+function renderLabs() {
+ const coreTypes = { WBC: '白血球 WBC', ANC: '嗜中性球 ANC', Hb: '血紅素 Hb', PLT: '血小板 PLT' };
+ $('latestLabs').innerHTML = Object.keys(coreTypes).map(k => {
+  const r = [...data.labs].reverse().find(x => x.type === k);
+  return `
+   <div class="lab-box">
+    <small>${coreTypes[k]}</small>
+    <strong>${r ? esc(r.value) : '—'}</strong>
+    <em>${r ? esc(r.unit || '未填單位') + ' (' + esc(r.date.slice(5)) + ')' : '尚無資料'}</em>
+   </div>`;
+ }).join('');
+
+ const el = $('labRecords');
+ if (!data.labs.length) {
+  el.className = 'empty';
+  el.textContent = '尚無檢驗紀錄';
+ } else {
+  el.className = '';
+  el.innerHTML = [...data.labs].reverse().map((r, i) => {
+   const idx = data.labs.length - 1 - i;
+   return `
+    <div class="record">
+     <div class="record-top">
+      <strong>${esc(r.date)}｜${esc(r.type)}</strong>
+      <button type="button" class="btn outline small" data-delete="labs" data-index="${idx}">刪除</button>
+     </div>
+     <p>數值：<strong>${esc(r.value)} ${esc(r.unit)}</strong><br>${esc(r.note || '無報告備註')}</p>
+    </div>`;
+  }).join('');
+ }
+}
+
+$('labForm').addEventListener('submit', e => {
+ e.preventDefault();
+ data.labs.push({
+  date: $('labDate').value,
+  type: $('labType').value,
+  value: $('labValue').value,
+  unit: $('labUnit').value,
+  note: $('labNote').value
+ });
+ save('labs');
+ renderLabs();
+ e.target.reset();
+ $('labDate').value = today;
+ toast('檢驗數值已儲存');
+});
+
+// 通用刪除與任務切換
+document.addEventListener('click', e => {
+ const del = e.target.closest('[data-delete]');
+ if (del) {
+  const k = del.dataset.delete;
+  data[k].splice(Number(del.dataset.index), 1);
+  save(k);
+  refreshAll();
+  toast('紀錄已刪除');
+  return;
+ }
+ const toggle = e.target.closest('[data-toggle-task]');
+ if (toggle) {
+  const i = Number(toggle.dataset.toggleTask);
+  data.tasks[i].done = !data.tasks[i].done;
+  save('tasks');
+  renderTasks();
+  toast('執行狀態已更新');
+ }
+});
+
+// ==================== 05. 症狀安全評估（自動聯動紅黃綠燈） ====================
+$('assessBtn').addEventListener('click', () => {
+ const checked = [...document.querySelectorAll('#warningChecks input:checked')];
+ const el = $('assessmentResult');
+ if (!checked.length) {
+  el.innerHTML = '<div class="notice">請先勾選至少一項目前出現的狀況，再點擊判讀。</div>';
+  return;
+ }
+ const levels = checked.map(c => c.dataset.level);
+ if (levels.includes('red')) {
+  el.innerHTML = `
+   <div class="light-card red">
+    <div class="light-header">
+     <div class="lamp red">紅</div>
+     <div><h3>紅燈警訊｜請立即就醫或尋求緊急協助</h3><span class="pill rose">緊急處置等級</span></div>
+    </div>
+    <p style="font-size:13px;line-height:1.65;margin:4px 0;color:#8e2d27">
+     您勾選了高危急症狀！請<strong>立即前往醫院急診室或撥打 119</strong>，切勿自行服用退燒藥或止痛藥在家觀察，並告知醫護人員病人正在接受癌症治療。
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button type="button" class="btn danger small" data-go="emergency">🚨 查看緊急症狀與隨身卡</button>
+     <button type="button" class="btn outline small" data-go="traffic">🚦 查看紅黃綠燈說明</button>
+    </div>
+   </div>`;
+ } else if (levels.includes('yellow')) {
+  el.innerHTML = `
+   <div class="light-card yellow">
+    <div class="light-header">
+     <div class="lamp yellow">黃</div>
+     <div><h3>黃燈警戒｜請於 24 小時內聯絡醫療團隊</h3><span class="pill yellow">中度警戒等級</span></div>
+    </div>
+    <p style="font-size:13px;line-height:1.65;margin:4px 0;color:#6e5011">
+     請主動致電主治醫院<strong>癌症個案管理師、化療室或門診護理站</strong>，說明症狀開始時間與嚴重度，由醫療團隊評估是否需提前回診補液或調整藥物。若期間出現發燒 ≥38°C 或呼吸喘，請立即轉為紅燈急診處理。
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button type="button" class="btn small" data-go="caregiver">📞 使用家屬 SBAR 通報模板</button>
+     <button type="button" class="btn outline small" data-go="sideeffects">🩹 查看副作用居家緩解</button>
+    </div>
+   </div>`;
+ } else {
+  el.innerHTML = `
+   <div class="light-card green">
+    <div class="light-header">
+     <div class="lamp green">綠</div>
+     <div><h3>綠燈觀察｜持續觀察並做好日常照護</h3><span class="pill">穩定觀察等級</span></div>
+    </div>
+    <p style="font-size:13px;line-height:1.65;margin:4px 0;color:#2e5836">
+     目前症狀屬於治療期間常見的輕微反應。建議持續每日早晚量測體溫、保持充足水分與高蛋白熟食營養，並將症狀變化記錄於「每日健康日誌」，於下次門診與醫師討論。
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button type="button" class="btn small" data-go="daily">📝 記錄至每日健康日誌</button>
+     <button type="button" class="btn light small" data-go="nutrition">🥗 查看飲食調整建議</button>
+    </div>
+   </div>`;
+ }
+});
+
+$('clearAssessBtn').addEventListener('click', () => {
+ document.querySelectorAll('#warningChecks input:checked').forEach(c => c.checked = false);
+ $('assessmentResult').innerHTML = '';
+});
+
+// ==================== 09. 飲食與營養照護（試算＋分頁） ====================
+$('calcNutBtn').addEventListener('click', () => {
+ const w = parseFloat($('nutWeight').value);
+ const stage = $('nutStage').value;
+ if (isNaN(w) || w < 25 || w > 180) {
+  toast('請輸入有效的體重（25–180 公斤）');
+  return;
+ }
+ let kcalMin = 25, kcalMax = 30, proMin = 1.2, proMax = 1.5;
+ if (stage === 'weightloss') { kcalMin = 30; kcalMax = 35; proMin = 1.5; proMax = 1.8; }
+ else if (stage === 'stable') { kcalMin = 25; kcalMax = 28; proMin = 1.0; proMax = 1.2; }
+
+ const totalKcalMin = Math.round(w * kcalMin);
+ const totalKcalMax = Math.round(w * kcalMax);
+ const totalProMin = Math.round(w * proMin);
+ const totalProMax = Math.round(w * proMax);
+ const eggEquiv = (totalProMin / 7).toFixed(1);
+ const waterMl = Math.round(w * 30);
+
+ $('nutResult').innerHTML = `
+  <div class="se-box" style="background:#eff6ed;border:1px solid #c6dcc1">
+   <strong style="font-size:14px;color:var(--green-dark)">📊 體重 ${w} kg 每日建議營養目標：</strong><br>
+   • <strong>每日熱量需求</strong>：約 <strong>${totalKcalMin} – ${totalKcalMax} 大卡 (kcal)</strong><br>
+   • <strong>每日蛋白質需求</strong>：約 <strong>${totalProMin} – ${totalProMax} 公克 (g)</strong>（約相當於每天 ${eggEquiv} 份掌心大魚肉蛋豆類）<br>
+   • <strong>每日基礎水分建議</strong>：約 <strong>${waterMl} ml</strong>（協助代謝化療藥物；若有心臟或腎臟限水醫囑請依醫師指示）
+  </div>`;
+});
+
+$('nutTabs').addEventListener('click', e => {
+ const btn = e.target.closest('[data-nut-tab]');
+ if (!btn) return;
+ const target = btn.dataset.nutTab;
+ document.querySelectorAll('#nutTabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+ document.querySelectorAll('.nut-panel').forEach(p => p.style.display = p.id === 'nut-' + target ? 'block' : 'none');
+});
+
+// ==================== 10. 化療前後注意事項清單 ====================
+const defaultChecklist = [
+ { id: 'pre1', stage: 'pre', text: '完成治療前抽血檢查（確認白血球 WBC、嗜中性球 ANC 與血小板數值）', done: false },
+ { id: 'pre2', stage: 'pre', text: '確認醫師開立之「化療前預服藥物」（如類固醇、止吐藥）是否已按時服用', done: false },
+ { id: 'pre3', stage: 'pre', text: '保持充足睡眠與均衡飲食，治療前一天避免油膩難消化食物', done: false },
+ { id: 'pre4', stage: 'pre', text: '檢視口腔有無破皮或牙痛，並修剪手指甲與腳指甲（避免剪傷）', done: false },
+ { id: 'day1', stage: 'day', text: '攜帶健保卡、身分證、治療同意書及居家目前服用的所有藥物清單', done: false },
+ { id: 'day2', stage: 'day', text: '穿著寬鬆、前開扣上衣（方便護理師消毒與連接人工血管 Port-A）', done: false },
+ { id: 'day3', stage: 'day', text: '攜帶保溫瓶（溫開水）、清淡小點心（如蘇打餅乾）、薄外套與口罩', done: false },
+ { id: 'day4', stage: 'day', text: '注射期間若針扎處有紅腫、刺痛或滲漏感，務必立即按鈴通知護理師', done: false },
+ { id: 'post1', stage: 'post', text: '返家後 48 小時內多喝溫開水（每日約 2,000 ml），促進化療藥物代謝排出', done: false },
+ { id: 'post2', stage: 'post', text: '化療後 48 小時內排泄物具微量藥物殘留，如廁後請蓋上馬桶蓋沖水 2 次並徹底洗手', done: false },
+ { id: 'post3', stage: 'post', text: '依醫囑按時服用返家止吐藥與軟便劑，勿等嚴重不適才補吃', done: false },
+ { id: 'post4', stage: 'post', text: '每日早晚測量體溫並記錄於「02 每日健康日誌」，留意是否達 38°C 警訊', done: false }
+];
+
+let checklistItems = [];
+try {
+ checklistItems = JSON.parse(localStorage.getItem('careon_v2_checklist')) || JSON.parse(JSON.stringify(defaultChecklist));
+} catch {
+ checklistItems = JSON.parse(JSON.stringify(defaultChecklist));
+}
+
+function saveChecklist() {
+ localStorage.setItem('careon_v2_checklist', JSON.stringify(checklistItems));
+}
+
+function renderChecklist() {
+ const stageMeta = [
+  { key: 'pre', title: '階段一：化療前 1–3 天準備', badge: '事前準備' },
+  { key: 'day', title: '階段二：化療當日攜帶與配合', badge: '治療當日' },
+  { key: 'post', title: '階段三：化療後返家 48 小時觀察', badge: '居家黃金期' }
+ ];
+
+ $('checklistStages').innerHTML = stageMeta.map(s => {
+  const items = checklistItems.filter(x => x.stage === s.key);
+  return `
+   <div class="card">
+    <div class="row" style="margin-bottom:10px">
+     <h3 class="card-title" style="margin:0">${s.title}</h3>
+     <span class="pill">${s.badge}</span>
+    </div>
+    <div>
+     ${items.map(item => `
+      <div class="todo-row ${item.done ? 'checked' : ''}">
+       <label class="todo-label">
+        <input type="checkbox" data-check-id="${esc(item.id)}" ${item.done ? 'checked' : ''}>
+        <span class="todo-text" style="font-size:12px;line-height:1.55">${esc(item.text)}</span>
+       </label>
+       ${item.custom ? `<button type="button" class="btn outline small" data-del-check="${esc(item.id)}">刪除</button>` : ''}
+      </div>
+     `).join('')}
+    </div>
+   </div>`;
+ }).join('');
+
+ const total = checklistItems.length;
+ const doneCount = checklistItems.filter(x => x.done).length;
+ const pct = total ? Math.round((doneCount / total) * 100) : 0;
+ $('checklistSummary').textContent = `已完成 ${doneCount} / ${total} 項檢查項目`;
+ $('checklistPercent').textContent = `${pct}%`;
+ $('checklistBar').style.width = `${pct}%`;
+}
+
+document.addEventListener('change', e => {
+ const cb = e.target.closest('[data-check-id]');
+ if (!cb) return;
+ const target = checklistItems.find(x => x.id === cb.dataset.checkId);
+ if (target) {
+  target.done = cb.checked;
+  saveChecklist();
+  renderChecklist();
+ }
+});
+
+document.addEventListener('click', e => {
+ const delBtn = e.target.closest('[data-del-check]');
+ if (!delBtn) return;
+ checklistItems = checklistItems.filter(x => x.id !== delBtn.dataset.delCheck);
+ saveChecklist();
+ renderChecklist();
+ toast('已刪除自訂項目');
+});
+
+$('customCheckForm').addEventListener('submit', e => {
+ e.preventDefault();
+ checklistItems.push({
+  id: 'custom_' + Date.now(),
+  stage: $('customStage').value,
+  text: $('customText').value.trim(),
+  done: false,
+  custom: true
+ });
+ saveChecklist();
+ renderChecklist();
+ e.target.reset();
+ toast('已新增個人注意事項');
+});
+
+$('resetChecklistBtn').addEventListener('click', () => {
+ checklistItems.forEach(x => x.done = false);
+ saveChecklist();
+ renderChecklist();
+ toast('已重置所有勾選狀態，可開始新一輪療程準備');
+});
+
+// ==================== 11. 癌症照護知識庫 ====================
+const articles = {
+ chemo: {
+  title: '認識化學治療與標靶治療',
+  content: '化學治療藥物透過血液循環抑制快速分裂的癌細胞；標靶治療則針對特定基因突變或細胞受體進行精準阻斷。由於骨髓造血細胞、口腔與腸胃道黏膜以及毛囊也屬於生長較快的正常細胞，因此治療期間可能出現血球暫時下降、口腔破皮或落髮，但這些正常細胞在療程間歇期會逐步自我修復。依醫囑完成完整療程並做好副作用管理，是提高治療成效的關鍵。'
+ },
+ infection: {
+  title: '居家感染預防與環境衛生',
+  content: '化療後約 7–14 天白血球降至最低點，此時身體對細菌與黴菌的防禦力最弱。建議：(1) 每日濕洗手並使用個人專屬毛巾；(2) 居家保持通風乾燥，暫時避免整理盆栽土壤、花瓶積水或清理寵物排泄物；(3) 謝絕感冒、發燒或剛接種減毒活疫苗的親友探訪；(4) 避免便秘用力解便造成肛門黏膜破損感染。'
+ },
+ mouth: {
+  title: '口腔黏膜日常清潔與照護',
+  content: '良好的口腔衛生能顯著降低嚴重口腔黏膜炎與敗血症風險。建議每日進食後 30 分鐘內及睡前，使用超軟毛牙刷（刷牙前可用溫水泡軟刷毛）搭配含氟牙膏輕柔刷牙，並以不含酒精的生理食鹽水或小蘇打水（500ml 溫開水＋半茶匙小蘇打粉）漱口 30 秒。若佩戴活動假牙，夜間務必取下清潔浸泡。'
+ },
+ porta: {
+  title: '人工血管（Port-A）居家照護',
+  content: '人工血管植入於鎖骨下方皮下，可保護周邊血管免於反覆打針與化療藥物外滲。傷口拆線癒合後即可正常淋浴，但應避免大力搓揉注射座部位、避免提舉過重物品或做大幅度手臂旋轉運動（如打高爾夫、游泳）。若處於未治療的追蹤期，仍需依醫院規定每 4 至 8 週回門診沖洗導管一次，防止管路阻塞。'
+ },
+ exercise: {
+  title: '治療期間運動與體能復健',
+  content: '美國運動醫學會（ACSM）指出，癌症治療期間維持規律的輕至中度運動（如每日散步 15–30 分鐘、太極拳、溫和伸展操），不僅安全，更能有效減輕癌因性疲倦、改善焦慮與睡眠品質並維持肌肉量。運動原則為「循序漸進、量力而為」，若當日發燒、血小板過低（&lt;20,000/µL）、嚴重貧血頭暈或胸悶喘促，則應暫停運動並充分休息。'
+ },
+ supplements: {
+  title: '保健食品與中草藥使用原則',
+  content: '許多家屬會購買高劑量維生素、人參、靈芝、牛樟芝或草藥偏方給病人補身體，但部分成分可能影響肝臟代謝酵素（CYP450），進而降低化療藥效或加重肝腎毒性，甚至影響凝血功能。治療期間若想補充任何中藥或保健品，務必先將完整成分標示帶去門診與主治醫師及腫瘤藥師討論。'
+ }
+};
+
+document.querySelectorAll('[data-article]').forEach(btn => {
+ btn.addEventListener('click', () => {
+  const art = articles[btn.dataset.article];
+  if (!art) return;
+  const box = $('articleDetail');
+  box.style.display = 'block';
+  box.innerHTML = `
+   <div class="row" style="margin-bottom:8px">
+    <h3 class="card-title" style="font-size:17px;color:var(--green-dark);margin:0">📖 ${esc(art.title)}</h3>
+    <button type="button" class="btn outline small" onclick="document.getElementById('articleDetail').style.display='none'">收合文章</button>
+   </div>
+   <p style="font-size:13px;line-height:1.8;color:var(--ink);margin:0">${art.content}</p>`;
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+ });
+});
+
+// ==================== 12. 照顧者專區（分頁、SBAR 複製、心情日記） ====================
+$('cgTabs').addEventListener('click', e => {
+ const btn = e.target.closest('[data-cg-tab]');
+ if (!btn) return;
+ const tab = btn.dataset.cgTab;
+ document.querySelectorAll('#cgTabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+ $('cg-observe').style.display = tab === 'observe' ? 'block' : 'none';
+ $('cg-meal').style.display = tab === 'meal' ? 'block' : 'none';
+ $('cg-support').style.display = tab === 'support' ? 'block' : 'none';
+});
+
+$('copySbarBtn').addEventListener('click', () => {
+ const text = $('sbarTemplate').innerText;
+ copyTextSafe(text, '已複製家屬 SBAR 通報模板');
+});
+
+let selectedMood = '';
+$('moodOptions').addEventListener('click', e => {
+ const b = e.target.closest('[data-mood]');
+ if (!b) return;
+ selectedMood = b.dataset.mood;
+ document.querySelectorAll('[data-mood]').forEach(x => x.classList.toggle('selected', x === b));
+});
+
+function renderMoods() {
+ const el = $('moodRecords');
+ if (!data.moods.length) {
+  el.className = 'empty';
+  el.textContent = '尚未留下心情紀錄';
+ } else {
+  el.className = '';
+  el.innerHTML = [...data.moods].reverse().map((m, i) => {
+   const idx = data.moods.length - 1 - i;
+   return `
+    <div class="record">
+     <div class="record-top">
+      <strong>${esc(m.date)}｜${esc(m.mood)}</strong>
+      <button type="button" class="btn outline small" data-delete="moods" data-index="${idx}">刪除</button>
+     </div>
+     <p>${esc(m.note || '沒有補充文字')}</p>
+    </div>`;
+  }).join('');
+ }
+}
+
+$('saveMood').addEventListener('click', () => {
+ if (!selectedMood) { toast('請先選擇今天的心情圖示'); return; }
+ data.moods.push({ date: today, mood: selectedMood, note: $('moodNote').value });
+ save('moods');
+ renderMoods();
+ $('moodNote').value = '';
+ selectedMood = '';
+ document.querySelectorAll('[data-mood]').forEach(x => x.classList.remove('selected'));
+ toast('心情日記已保存');
+});
+
+// ==================== 13. 回診準備與紀錄 ====================
+function renderQuestions() {
+ const el = $('visitRecords');
+ if (!data.questions.length) {
+  el.className = 'empty';
+  el.textContent = '尚無待詢問問題';
+ } else {
+  el.className = '';
+  el.innerHTML = data.questions.map((q, i) => `
+   <div class="record">
+    <div class="record-top">
+     <div><span class="pill">${esc(q.category)}</span></div>
+     <button type="button" class="btn outline small" data-delete="questions" data-index="${i}">刪除</button>
+    </div>
+    <p style="font-size:13px;color:var(--ink);${q.done ? 'text-decoration:line-through;opacity:.65' : ''}">${esc(q.question)}</p>
+    <div style="margin-top:8px">
+     <button type="button" class="btn light small" data-question-done="${i}">${q.done ? '✓ 已於診間確認' : '標記已詢問'}</button>
+    </div>
+   </div>`).join('');
+ }
+ $('statVisit').textContent = data.questions.filter(q => !q.done).length;
+}
+
+$('visitForm').addEventListener('submit', e => {
+ e.preventDefault();
+ data.questions.push({
+  category: $('visitCategory').value,
+  question: $('visitQuestion').value,
+  done: false
+ });
+ save('questions');
+ renderQuestions();
+ e.target.reset();
+ toast('已加入回診提問清單');
+});
+
+document.addEventListener('click', e => {
+ const q = e.target.closest('[data-question-done]');
+ if (!q) return;
+ const i = Number(q.dataset.questionDone);
+ data.questions[i].done = !data.questions[i].done;
+ save('questions');
+ renderQuestions();
+});
+
+$('copyQuestions').addEventListener('click', () => {
+ const txt = data.questions.map((q, i) => `${i + 1}. [${q.category}] ${q.question}${q.done ? '（已詢問）' : ''}`).join('\n');
+ copyTextSafe(txt, '已複製整份回診提問清單');
+});
+
+// ==================== 14. 個人與緊急資訊 ====================
+function renderEmergencyCard() {
+ $('emergencyCardSync').innerHTML = `
+  <strong>病人稱呼：</strong>${esc(profile.name || '尚未填寫')} ｜ <strong>聯絡電話：</strong>${esc(profile.phone || '尚未填寫')}<br>
+  <strong>緊急聯絡人：</strong>${esc(profile.emergencyName || '尚未填寫')}（${esc(profile.emergencyPhone || '尚未填寫')}）<br>
+  <strong>主治醫院與個管師：</strong>${esc(profile.hospitalInfo || '尚未填寫')}<br>
+  <strong>藥物／食物過敏史：</strong>${esc(profile.allergy || '尚未填寫')}<br>
+  <strong>重要治療摘要：</strong>${esc(profile.medicalInfo || '尚未填寫')}
+ `;
+}
+
+function loadProfile() {
+ $('profileName').value = profile.name || '';
+ $('profilePhone').value = profile.phone || '';
+ $('emergencyName').value = profile.emergencyName || '';
+ $('emergencyPhone').value = profile.emergencyPhone || '';
+ $('hospitalInfo').value = profile.hospitalInfo || '';
+ $('allergy').value = profile.allergy || '';
+ $('medicalInfo').value = profile.medicalInfo || '';
+ $('headerName').textContent = profile.name ? `${profile.name} 您好` : '使用者您好';
+ renderEmergencyCard();
+}
+
+$('profileForm').addEventListener('submit', e => {
+ e.preventDefault();
+ profile = {
+  name: $('profileName').value.trim(),
+  phone: $('profilePhone').value.trim(),
+  emergencyName: $('emergencyName').value.trim(),
+  emergencyPhone: $('emergencyPhone').value.trim(),
+  hospitalInfo: $('hospitalInfo').value.trim(),
+  allergy: $('allergy').value.trim(),
+  medicalInfo: $('medicalInfo').value.trim()
+ };
+ localStorage.setItem('careon_v2_profile', JSON.stringify(profile));
+ loadProfile();
+ toast('個人與緊急資訊已儲存並同步至隨身卡');
+});
+
+// 初始化所有渲染
+function refreshAll() {
+ renderDaily();
+ renderTasks();
+ renderLabs();
+ renderMoods();
+ renderQuestions();
+ renderChecklist();
+ renderDrawer('home');
+}
+
+loadProfile();
+refreshAll();
+</script>
 </body>
 </html>
