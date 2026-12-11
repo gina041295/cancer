@@ -26,7 +26,7 @@
  --radius:18px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 img{max-width:100%;height:auto}
@@ -34,12 +34,12 @@ img{max-width:100%;height:auto}
 /* Layout & Desktop Sidebar */
 .app{display:flex;min-height:100vh}
 .sidebar{
- width:276px;background:var(--surface);border-right:1px solid var(--line);
+ width:280px;background:var(--surface);border-right:1px solid var(--line);
  padding:22px 16px;display:flex;flex-direction:column;flex-shrink:0;
  position:sticky;top:0;height:100vh;overflow-y:auto
 }
 .brand{display:flex;align-items:center;gap:12px;padding:0 8px 20px;border-bottom:1px solid var(--line)}
-.brand-mark{width:46px;height:46px;border-radius:15px;background:var(--green-soft);display:grid;place-items:center;font-size:24px;flex-shrink:0}
+.brand-mark{width:48px;height:48px;border-radius:15px;background:var(--green-soft);display:grid;place-items:center;font-size:24px;flex-shrink:0}
 .brand-name{font-size:22px;font-weight:800;color:var(--green-dark);letter-spacing:.2px}
 .brand-sub{font-size:11px;color:var(--muted);letter-spacing:1.1px}
 .nav-caption{font-size:12px;font-weight:700;color:var(--muted);padding:16px 10px 8px}
@@ -60,24 +60,24 @@ img{max-width:100%;height:auto}
 
 /* Topbar */
 .topbar{
- height:72px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);
- display:flex;align-items:center;justify-content:space-between;padding:0 28px;
+ min-height:72px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;padding:8px 28px;
  position:sticky;top:0;z-index:12;backdrop-filter:blur(10px);gap:10px
 }
 .top-eyebrow{font-size:11px;letter-spacing:1.2px;color:var(--muted);font-weight:700}
 .top-title{font-weight:800;font-size:18px;color:var(--green-dark);margin-top:1px}
 .top-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .quick-sos{
- min-height:48px;padding:8px 14px;border-radius:13px;border:1px solid #e7beb9;
+ min-height:48px;padding:8px 14px;border-radius:13px;border:1.5px solid #e7beb9;
  background:var(--rose);color:var(--rose-dark);font-size:14px;font-weight:800;
  display:inline-flex;align-items:center;gap:6px
 }
 .quick-sos:hover{background:#f3dad7}
-.user-chip{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--green-dark);background:var(--green-soft);padding:6px 12px 6px 8px;border-radius:99px}
-.avatar{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px}
+.user-chip{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--green-dark);background:var(--green-soft);padding:6px 12px 6px 8px;border-radius:99px;min-height:48px}
+.avatar{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px;flex-shrink:0}
 
 /* Main Content */
-.main{max-width:1360px;margin:0 auto;padding:24px 28px 80px}
+.main{max-width:1360px;margin:0 auto;padding:24px 28px 84px;overflow-x:hidden}
 .page{display:none;animation:fade .2s ease}
 .page.active{display:block}
 @keyframes fade{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -120,7 +120,7 @@ h1{font-size:26px;margin:4px 0 6px;letter-spacing:-.3px;color:var(--ink)}
 .feature strong{display:block;font-size:16px;font-weight:800;margin:0 0 4px;padding-right:36px;color:var(--ink)}
 .feature small{font-size:13px;color:var(--muted);line-height:1.5;display:block}
 
-/* Buttons & Pills */
+/* Buttons & Pills (>=48px touch target) */
 .btn{
  min-height:48px;border:0;background:var(--green-dark);color:#fff;padding:11px 18px;
  border-radius:13px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;
@@ -136,7 +136,7 @@ h1{font-size:26px;margin:4px 0 6px;letter-spacing:-.3px;color:var(--ink)}
 .btn.warn{background:#b87d28;color:#fff}
 .btn.small{min-height:48px;padding:8px 14px;font-size:14px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.pill{display:inline-flex;align-items:center;padding:4px 11px;border-radius:30px;background:var(--green-soft);color:var(--green-dark);font-size:12px;font-weight:800}
+.pill{display:inline-flex;align-items:center;padding:5px 11px;border-radius:30px;background:var(--green-soft);color:var(--green-dark);font-size:12px;font-weight:800}
 .pill.peach{background:var(--peach);color:var(--peach-dark)}
 .pill.rose{background:var(--rose);color:var(--rose-dark)}
 .pill.yellow{background:var(--yellow);color:var(--yellow-dark)}
@@ -171,7 +171,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green-dark);box-shado
 textarea{resize:vertical;min-height:92px;line-height:1.6}
 .form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 
-/* Large Accessible Checkboxes */
+/* Large Accessible Checkboxes (>=48px) */
 .check-row{
  min-height:54px;display:flex;align-items:flex-start;gap:12px;padding:12px 14px;
  border:1.5px solid var(--line);border-radius:14px;background:#fafcf9;cursor:pointer;
@@ -200,7 +200,7 @@ textarea{resize:vertical;min-height:92px;line-height:1.6}
 .lab-box strong{font-size:24px;display:block;margin:6px 0 2px;color:var(--green-dark)}
 .lab-box em{font-size:12px;font-style:normal;color:var(--muted)}
 
-/* Segmented Tabs (3-in-1 Safety & Knowledge Hub + Nutrition + Chemo) */
+/* Segmented Tabs (>=48px) */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .tab-btn{
  min-height:48px;border:1.5px solid var(--line);background:#fff;color:var(--ink);
@@ -254,14 +254,14 @@ textarea{resize:vertical;min-height:92px;line-height:1.6}
 .chk-item.done{background:#f5f9f4;border-color:#c6dcc2}
 .chk-item.overdue{background:#fff9f0;border-color:#e5b66c}
 .chk-left{display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0}
-.chk-left input[type="checkbox"]{width:24px;height:24px;min-height:24px;margin-top:2px;accent-color:var(--green-dark);flex-shrink:0}
+.chk-left input[type="checkbox"]{width:24px;height:24px;min-height:24px;margin-top:2px;accent-color:var(--green-dark);flex-shrink:0;cursor:pointer}
 .chk-title{font-size:15px;font-weight:700;color:var(--ink);display:block}
 .chk-item.done .chk-title{text-decoration:line-through;color:var(--muted)}
 .chk-meta{font-size:13px;color:var(--muted);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
 /* Upload Progress & Receipt */
 .upload-box{background:#f6faf5;border:1.5px solid #c7dcc3;border-radius:16px;padding:16px;margin-top:14px}
-.spinner{display:inline-block;width:18px;height:18px;border:3px solid #cfe0cc;border-top-color:var(--green-dark);border-radius:50%;animation:spin .8s linear infinite}
+.spinner{display:inline-block;width:18px;height:18px;border:3px solid #cfe0cc;border-top-color:var(--green-dark);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* Mobile Bottom Nav */
@@ -272,7 +272,6 @@ textarea{resize:vertical;min-height:92px;line-height:1.6}
    ========================================================= */
 body.phone-preview-mode{
  background:radial-gradient(circle at top,#e5ede2 0%,#f0f4ed 55%,#eaece6 100%);
- overflow-x:hidden;
 }
 body.phone-preview-mode .app{
  display:block;
@@ -319,13 +318,13 @@ body.phone-preview-mode .phone-preview-bar{
  padding-bottom:2px;
 }
 .preview-chip{
- min-height:42px;
+ min-height:48px;
  white-space:nowrap;
  border:1px solid var(--line);
  background:#f8fbf7;
  color:var(--ink);
  border-radius:11px;
- padding:6px 11px;
+ padding:6px 12px;
  font-size:13px;
  font-weight:700;
 }
@@ -372,14 +371,14 @@ body.phone-preview-mode .phone-notch-bar{
 body.phone-preview-mode .topbar{
  position:sticky;
  top:0;
- height:62px;
- padding:0 12px;
+ min-height:62px;
+ padding:6px 12px;
 }
 body.phone-preview-mode .top-eyebrow{font-size:10px}
 body.phone-preview-mode .top-title{font-size:15px}
 body.phone-preview-mode .user-name{display:none}
-body.phone-preview-mode .user-chip{padding:4px}
-body.phone-preview-mode .quick-sos{min-height:44px;padding:6px 10px;font-size:13px}
+body.phone-preview-mode .user-chip{padding:4px 8px;min-height:48px}
+body.phone-preview-mode .quick-sos{min-height:48px;padding:6px 10px;font-size:13px}
 body.phone-preview-mode .main{
  padding:14px 12px 92px;
  max-width:100%;
@@ -466,7 +465,7 @@ body.phone-preview-mode .mobile-nav b{font-size:18px;line-height:1.1}
   max-width:100%;min-height:100vh;border:0;border-radius:0;box-shadow:none
  }
  .sidebar{display:none}
- .topbar{height:64px;padding:0 14px}
+ .topbar{min-height:64px;padding:8px 14px}
  .main{padding:16px 14px 96px;overflow-x:hidden}
  .page-head h1{font-size:22px}
  .welcome{padding:18px;flex-direction:column;align-items:flex-start}
@@ -904,7 +903,7 @@ body.phone-preview-mode .mobile-nav b{font-size:18px;line-height:1.1}
    </div>
   </section>
 
-  <!-- ==================== 05. 安全評估與照護百科（簡化為三大清楚分頁） ==================== -->
+  <!-- ==================== 05. 安全評估與照護百科（精簡為三大清楚分頁） ==================== -->
   <section class="page" id="page-safetyhub">
    <div class="page-head">
     <div>
@@ -1315,11 +1314,47 @@ body.phone-preview-mode .mobile-nav b{font-size:18px;line-height:1.1}
     <div>
      <div class="eyebrow">08 · PROFILE & UPLOAD TO HOSPITAL / CLINIC</div>
      <h1>個人資料與上傳醫療端</h1>
-     <p class="lead">輸入資料後，可直接選擇合作醫院或診所端一鍵上傳健康日誌、檢驗數據、安全評估與回診提問。</p>
+     <p class="lead">填寫個人基本資料與緊急連絡人並可直接上傳至醫療端，亦可勾選健康日誌、檢驗與評估報告一鍵傳送。</p>
     </div>
    </div>
 
-   <!-- 一鍵上傳至醫院或診所端 -->
+   <!-- 個人基本資料與緊急連絡人（含專屬上傳至醫療端按鈕與同步回執卡片） -->
+   <div class="card" style="margin-bottom:16px">
+    <div class="row" style="margin-bottom:8px">
+     <div>
+      <h3 class="card-title" style="margin:0">🪪 個人基本資料與緊急連絡人</h3>
+      <p class="card-desc" style="margin:4px 0 0">填寫後可本機儲存，亦可直接將個人基本資料與緊急連絡人同步上傳至醫療端。</p>
+     </div>
+     <span class="pill">緊急聯絡卡同步</span>
+    </div>
+
+    <form id="profileForm">
+     <div class="form-grid">
+      <div class="field"><label for="profileName">姓名／稱呼</label><input id="profileName" placeholder="例如：林秀蘭"></div>
+      <div class="field"><label for="profileAge">出生年／年齡</label><input id="profileAge" placeholder="例如：1960年／66歲"></div>
+      <div class="field"><label for="profilePhone">主要聯絡電話</label><input id="profilePhone" type="tel" placeholder="例如：0912-345-678"></div>
+      <div class="field"><label for="profileAddress">住址／居住區</label><input id="profileAddress" placeholder="例如：新北市板橋區文化路一段…"></div>
+      <div class="field"><label for="emergencyName">緊急連絡人（姓名與關係）</label><input id="emergencyName" placeholder="例如：林志明（兒子）"></div>
+      <div class="field"><label for="emergencyPhone">緊急連絡人電話</label><input id="emergencyPhone" type="tel" placeholder="例如：0988-765-432"></div>
+      <div class="field"><label for="hospitalContact">主治醫院／個管師電話</label><input id="hospitalContact" placeholder="例如：亞東紀念醫院 癌症個管師 02-8966-7000"></div>
+      <div class="field"><label for="allergy">藥物或食物過敏史</label><input id="allergy" placeholder="例如：盤尼西林過敏／無"></div>
+      <div class="field full"><label for="medicalInfo">重要就醫資訊與治療備註</label><textarea id="medicalInfo" placeholder="例如：乳癌化療第 3 週期、右側鎖骨下裝有人工血管 (Port-A)"></textarea></div>
+     </div>
+
+     <!-- 個人基本資料與緊急連絡人即時摘要預覽 -->
+     <div class="info-box" id="profileSummaryPreview" style="margin-top:14px"></div>
+
+     <div class="form-actions" style="justify-content:flex-start">
+      <button type="submit" class="btn light">💾 儲存個人與緊急資料</button>
+      <button type="button" class="btn" id="uploadProfileOnlyBtn">📤 將個人基本資料與緊急連絡人上傳至醫療端</button>
+     </div>
+    </form>
+
+    <!-- 個人基本資料專屬上傳同步回執卡片 -->
+    <div id="profileUploadReceiptArea"></div>
+   </div>
+
+   <!-- 照護資料同步上傳至醫院或診所端 -->
    <div class="card" style="margin-bottom:16px;border:2px solid #9ab898;background:#f9fcf8">
     <h3 class="card-title" style="color:var(--green-dark)">🏥 傳送照護紀錄至醫院／診所端</h3>
     <p class="card-desc">請選擇接收的醫療院所並勾選要傳送的項目，系統將產生傳輸摘要與醫療端追蹤編號：</p>
@@ -1362,27 +1397,9 @@ body.phone-preview-mode .mobile-nav b{font-size:18px;line-height:1.1}
    </div>
 
    <!-- 歷史上傳紀錄 -->
-   <div class="card" style="margin-bottom:16px">
-    <h3 class="card-title">📨 歷史上傳至醫院／診所端紀錄</h3>
-    <div id="uploadHistoryList" class="empty">尚未有上傳紀錄，點擊上方「確認上傳至醫院／診所端」即可傳送。</div>
-   </div>
-
-   <!-- 個人基本與緊急聯絡資料 -->
    <div class="card">
-    <h3 class="card-title">🪪 個人基本資料與緊急聯絡人（同步顯示於緊急警示卡）</h3>
-    <p class="card-desc">填寫後點擊儲存，資料會自動帶入上傳摘要與緊急就醫卡。</p>
-    <form id="profileForm">
-     <div class="form-grid">
-      <div class="field"><label for="profileName">病人姓名／稱呼</label><input id="profileName" placeholder="例如：陳阿姨 / 林先生"></div>
-      <div class="field"><label for="profilePhone">本人聯絡電話</label><input id="profilePhone" type="tel" placeholder="例如：0912-345-678"></div>
-      <div class="field"><label for="emergencyName">緊急聯絡人（姓名與關係）</label><input id="emergencyName" placeholder="例如：林先生（兒子）"></div>
-      <div class="field"><label for="emergencyPhone">緊急聯絡電話</label><input id="emergencyPhone" type="tel" placeholder="例如：0988-765-432"></div>
-      <div class="field"><label for="hospitalContact">主治醫院／個管師電話</label><input id="hospitalContact" placeholder="例如：亞東癌症個管師 02-8966-7000"></div>
-      <div class="field"><label for="allergy">藥物或食物過敏史</label><input id="allergy" placeholder="例如：盤尼西林過敏／無"></div>
-      <div class="field full"><label for="medicalInfo">重要診斷與治療備註</label><textarea id="medicalInfo" placeholder="例如：乳癌化療第 3 週期、裝有右側人工血管 (Port-A)"></textarea></div>
-     </div>
-     <div class="form-actions"><button type="submit" class="btn">💾 儲存個人與緊急資料</button></div>
-    </form>
+    <h3 class="card-title">📨 歷史上傳至醫院／診所端紀錄</h3>
+    <div id="uploadHistoryList" class="empty">尚未有上傳紀錄，點擊上方按鈕即可傳送。</div>
    </div>
   </section>
 
@@ -1424,16 +1441,16 @@ const STORAGE_KEYS = ['dailyRecords', 'tasks', 'labs', 'questions', 'chemoCheckl
 const state = {};
 STORAGE_KEYS.forEach(k => {
  try {
-  const raw = localStorage.getItem('careon_v3_' + k);
+  const raw = localStorage.getItem('careon_v4_' + k);
   state[k] = raw ? JSON.parse(raw) : null;
  } catch {
   state[k] = null;
  }
 });
 
-let profile = {};
+let profile = null;
 try {
- profile = JSON.parse(localStorage.getItem('careon_v3_profile')) || null;
+ profile = JSON.parse(localStorage.getItem('careon_v4_profile')) || null;
 } catch {
  profile = null;
 }
@@ -1441,14 +1458,23 @@ try {
 if (!profile) {
  profile = {
   name: '林秀蘭',
+  age: '1960年／66歲',
   phone: '0912-345-678',
+  address: '新北市板橋區文化路一段 188 號',
   emergencyName: '林志明（兒子）',
   emergencyPhone: '0988-765-432',
   hospitalContact: '亞東紀念醫院 癌症個管師 02-8966-7000',
   allergy: '無已知藥物過敏',
   medicalInfo: '化療第 3 週期治療中，右側鎖骨下裝有人工血管 (Port-A)'
  };
- localStorage.setItem('careon_v3_profile', JSON.stringify(profile));
+ localStorage.setItem('careon_v4_profile', JSON.stringify(profile));
+}
+
+let profileReceipt = null;
+try {
+ profileReceipt = JSON.parse(localStorage.getItem('careon_v4_profileReceipt')) || null;
+} catch {
+ profileReceipt = null;
 }
 
 if (!state.dailyRecords) {
@@ -1526,13 +1552,13 @@ STORAGE_KEYS.forEach(k => save(k));
 
 let lastSafetyResult = null;
 try {
- lastSafetyResult = JSON.parse(localStorage.getItem('careon_v3_lastSafety')) || null;
+ lastSafetyResult = JSON.parse(localStorage.getItem('careon_v4_lastSafety')) || null;
 } catch {
  lastSafetyResult = null;
 }
 
 function save(k) {
- localStorage.setItem('careon_v3_' + k, JSON.stringify(state[k]));
+ localStorage.setItem('careon_v4_' + k, JSON.stringify(state[k]));
 }
 
 function toast(msg) {
@@ -1600,6 +1626,7 @@ function go(page, subTab = null, scrollTargetId = null) {
   switchSafetySubTab(subTab);
  }
  if (page === 'upload') {
+  renderProfileSummaryAndReceipt();
   renderUploadPreview();
  }
  if (scrollTargetId && $(scrollTargetId)) {
@@ -2012,7 +2039,7 @@ $('assessBtn').addEventListener('click', () => {
    </div>`;
  }
 
- localStorage.setItem('careon_v3_lastSafety', JSON.stringify(lastSafetyResult));
+ localStorage.setItem('careon_v4_lastSafety', JSON.stringify(lastSafetyResult));
  renderUploadPreview();
  toast('已完成紅黃綠燈安全判讀');
 });
@@ -2067,14 +2094,121 @@ $('calcNutBtn').addEventListener('click', () => {
 });
 
 // ==================== 08. 個人資料與上傳醫療端 ====================
+function readProfileFormIntoObject() {
+ return {
+  name: $('profileName').value.trim(),
+  age: $('profileAge').value.trim(),
+  phone: $('profilePhone').value.trim(),
+  address: $('profileAddress').value.trim(),
+  emergencyName: $('emergencyName').value.trim(),
+  emergencyPhone: $('emergencyPhone').value.trim(),
+  hospitalContact: $('hospitalContact').value.trim(),
+  allergy: $('allergy').value.trim(),
+  medicalInfo: $('medicalInfo').value.trim()
+ };
+}
+
+function buildProfileSummaryText(pObj = profile) {
+ return [
+  '【CareOn 個人基本資料與緊急連絡人卡】',
+  `• 姓名／稱呼：${pObj.name || '未填寫'}（出生年／年齡：${pObj.age || '未填寫'}）`,
+  `• 主要聯絡電話：${pObj.phone || '未填寫'}`,
+  `• 住址／居住區：${pObj.address || '未填寫'}`,
+  `• 緊急連絡人：${pObj.emergencyName || '未填寫'} ｜ 緊急電話：${pObj.emergencyPhone || '未填寫'}`,
+  `• 主治醫院／個管師：${pObj.hospitalContact || '未填寫'}`,
+  `• 過敏史：${pObj.allergy || '無'}`,
+  `• 重要就醫資訊：${pObj.medicalInfo || '無'}`
+ ].join('\n');
+}
+
+function renderProfileSummaryAndReceipt() {
+ if ($('profileSummaryPreview')) {
+  $('profileSummaryPreview').innerHTML = `
+   <strong style="font-size:14px;color:var(--green-dark);display:block;margin-bottom:6px">🪪 個人基本資料與緊急連絡人摘要：</strong>
+   <pre style="margin:0;white-space:pre-wrap;font-family:inherit;font-size:13px;color:var(--ink);line-height:1.6">${esc(buildProfileSummaryText(profile))}</pre>
+  `;
+ }
+
+ if ($('profileUploadReceiptArea')) {
+  if (!profileReceipt) {
+   $('profileUploadReceiptArea').innerHTML = '';
+  } else {
+   $('profileUploadReceiptArea').innerHTML = `
+    <div class="upload-box" style="background:#edf7ec;border-color:#98c494">
+     <div class="row" style="margin-bottom:6px">
+      <strong style="font-size:15px;color:var(--green-dark)">✅ 個人基本資料與緊急連絡人已同步至醫療端</strong>
+      <span class="pill">回執單號 ${esc(profileReceipt.code)}</span>
+     </div>
+     <div style="font-size:14px;line-height:1.65;color:var(--ink)">
+      接收端：<strong>${esc(profileReceipt.hospital)}</strong> ｜ 同步時間：${esc(profileReceipt.time)}<br>
+      病人：<strong>${esc(profileReceipt.name || '未填寫')}</strong>（${esc(profileReceipt.age || '未填年齡')}）｜ 電話：${esc(profileReceipt.phone || '未填寫')}<br>
+      住址／居住區：${esc(profileReceipt.address || '未填寫')}<br>
+      緊急連絡人：<strong>${esc(profileReceipt.emergencyName || '未填寫')}</strong>（${esc(profileReceipt.emergencyPhone || '未填電話')}）
+     </div>
+    </div>`;
+  }
+ }
+}
+
+['profileName', 'profileAge', 'profilePhone', 'profileAddress', 'emergencyName', 'emergencyPhone', 'hospitalContact', 'allergy', 'medicalInfo'].forEach(id => {
+ if ($(id)) {
+  $(id).addEventListener('input', () => {
+   const draft = readProfileFormIntoObject();
+   if ($('profileSummaryPreview')) {
+    $('profileSummaryPreview').innerHTML = `
+     <strong style="font-size:14px;color:var(--green-dark);display:block;margin-bottom:6px">🪪 個人基本資料與緊急連絡人摘要（尚未儲存）：</strong>
+     <pre style="margin:0;white-space:pre-wrap;font-family:inherit;font-size:13px;color:var(--ink);line-height:1.6">${esc(buildProfileSummaryText(draft))}</pre>
+    `;
+   }
+  });
+ }
+});
+
+// 專屬按鈕：「將個人基本資料與緊急連絡人上傳至醫療端」
+$('uploadProfileOnlyBtn').addEventListener('click', () => {
+ profile = readProfileFormIntoObject();
+ localStorage.setItem('careon_v4_profile', JSON.stringify(profile));
+ syncProfileDisplay();
+ renderUploadPreview();
+
+ const hospital = $('uploadHospital') ? $('uploadHospital').value : '合作醫療院所';
+ const code = 'CAREON-PROFILE-' + Math.floor(100000 + Math.random() * 900000);
+ const timeStr = new Date().toLocaleString('zh-TW', { hour12: false });
+
+ profileReceipt = {
+  code,
+  hospital,
+  time: timeStr,
+  name: profile.name,
+  age: profile.age,
+  phone: profile.phone,
+  address: profile.address,
+  emergencyName: profile.emergencyName,
+  emergencyPhone: profile.emergencyPhone
+ };
+ localStorage.setItem('careon_v4_profileReceipt', JSON.stringify(profileReceipt));
+
+ state.uploads.push({
+  code,
+  hospital,
+  time: timeStr,
+  itemsDesc: `個人基本資料與緊急連絡人（${profile.name || '未填姓名'}／緊急連絡人：${profile.emergencyName || '未填'}）`
+ });
+ save('uploads');
+ renderUploadHistory();
+ renderProfileSummaryAndReceipt();
+ toast('個人基本資料與緊急連絡人已上傳至醫療端！');
+});
+
 function buildUploadSummaryText() {
  const hospital = $('uploadHospital') ? $('uploadHospital').value : '合作醫療院所';
  const note = $('uploadDeptNote') ? $('uploadDeptNote').value.trim() : '';
  const lines = [
-  `【CareOn 病人居家照護上傳摘要】`,
+  '【CareOn 病人居家照護上傳摘要】',
   `接收院所：${hospital}`,
-  `病人姓名：${profile.name || '未填寫'} ｜ 聯絡電話：${profile.phone || '未填寫'}`,
-  `緊急聯絡人：${profile.emergencyName || '未填寫'}（${profile.emergencyPhone || '未填寫'}）`,
+  `病人姓名：${profile.name || '未填寫'}（${profile.age || '未填年齡'}）｜ 電話：${profile.phone || '未填寫'}`,
+  `住址／居住區：${profile.address || '未填寫'}`,
+  `緊急連絡人：${profile.emergencyName || '未填寫'}（${profile.emergencyPhone || '未填寫'}）`,
   `過敏史：${profile.allergy || '無'} ${note ? '｜ 備註：' + note : ''}`,
   '----------------------------------------'
  ];
@@ -2133,7 +2267,7 @@ function renderUploadHistory() {
  const el = $('uploadHistoryList');
  if (!state.uploads.length) {
   el.className = 'empty';
-  el.textContent = '尚未有上傳紀錄，點擊上方「確認上傳至醫院／診所端」即可傳送。';
+  el.textContent = '尚未有上傳紀錄，點擊上方按鈕即可傳送。';
   return;
  }
  el.className = '';
@@ -2200,27 +2334,20 @@ $('copySummaryBtn').addEventListener('click', () => {
  copyTextFallback(buildUploadSummaryText(), '已複製完整照護摘要文字！');
 });
 
-// 個人與緊急聯絡資料表單
+// 個人與緊急聯絡資料表單儲存
 $('profileForm').addEventListener('submit', e => {
  e.preventDefault();
- profile = {
-  name: $('profileName').value.trim(),
-  phone: $('profilePhone').value.trim(),
-  emergencyName: $('emergencyName').value.trim(),
-  emergencyPhone: $('emergencyPhone').value.trim(),
-  hospitalContact: $('hospitalContact').value.trim(),
-  allergy: $('allergy').value.trim(),
-  medicalInfo: $('medicalInfo').value.trim()
- };
- localStorage.setItem('careon_v3_profile', JSON.stringify(profile));
+ profile = readProfileFormIntoObject();
+ localStorage.setItem('careon_v4_profile', JSON.stringify(profile));
  syncProfileDisplay();
+ renderProfileSummaryAndReceipt();
  renderUploadPreview();
  toast('個人與緊急聯絡資料已儲存');
 });
 
 function syncProfileDisplay() {
- const fields = ['profileName', 'profilePhone', 'emergencyName', 'emergencyPhone', 'hospitalContact', 'allergy', 'medicalInfo'];
- const keys = ['name', 'phone', 'emergencyName', 'emergencyPhone', 'hospitalContact', 'allergy', 'medicalInfo'];
+ const fields = ['profileName', 'profileAge', 'profilePhone', 'profileAddress', 'emergencyName', 'emergencyPhone', 'hospitalContact', 'allergy', 'medicalInfo'];
+ const keys = ['name', 'age', 'phone', 'address', 'emergencyName', 'emergencyPhone', 'hospitalContact', 'allergy', 'medicalInfo'];
  fields.forEach((id, i) => {
   if ($(id)) $(id).value = profile[keys[i]] || '';
  });
@@ -2229,7 +2356,8 @@ function syncProfileDisplay() {
  if ($('emergencyContactMirror')) {
   $('emergencyContactMirror').innerHTML = `
    <strong style="font-size:15px;color:var(--green-dark)">🪪 您的緊急聯絡與主治醫院資訊（同步自 08 個人資料）：</strong><br>
-   病人：${esc(profile.name || '尚未填寫')} ｜ 緊急聯絡人：${esc(profile.emergencyName || '尚未填寫')}（${esc(profile.emergencyPhone || '未填電話')}）<br>
+   病人：${esc(profile.name || '尚未填寫')}（${esc(profile.age || '未填年齡')}）｜ 住址：${esc(profile.address || '未填寫')}<br>
+   緊急連絡人：${esc(profile.emergencyName || '尚未填寫')}（${esc(profile.emergencyPhone || '未填電話')}）<br>
    主治醫院／個管師：${esc(profile.hospitalContact || '尚未填寫')} ｜ 過敏史：${esc(profile.allergy || '無')}
   `;
  }
@@ -2270,7 +2398,7 @@ document.addEventListener('click', e => {
 
  const toggleQ = e.target.closest('[data-toggle-q]');
  if (toggleQ) {
-  const idx = Number(toggleQ.dataset.toggleQ);
+  const idx = Number(toggleQ.dataset.toggle-q);
   state.questions[idx].done = !state.questions[idx].done;
   save('questions');
   renderQuestions();
@@ -2330,6 +2458,7 @@ function refreshAll() {
  renderQuestions();
  renderLabs();
  renderChemoAndSync();
+ renderProfileSummaryAndReceipt();
  renderUploadHistory();
  renderUploadPreview();
 }
